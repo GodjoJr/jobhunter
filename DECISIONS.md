@@ -1,0 +1,46 @@
+# JobHunter — Décisions techniques
+
+| ID | Date | Décision | Statut |
+|---|---|---|---|
+| D-01 | 2026-12-03 | Vite + React + TS + Tailwind (pas Next.js) | Validée |
+| D-02 | 2026-12-03 | File d'attente PostgreSQL (`SKIP LOCKED`), pas de Celery/Redis/APScheduler | Validée |
+| D-03 | 2026-12-03 | Pipeline et appels Claude exécutés sur l'hôte macOS, hors Docker | Validée |
+| D-04 | 2026-12-03 | Monorepo | Validée |
+| D-05 | 2026-12-03 | Usage de Claude Code conforme aux conditions (cf. ci-dessous) | Validée |
+| D-06 | 2026-12-03 | Paramètres d'appel `claude -p` (O1) | Validée — à confirmer par test réel |
+| D-07 | 2026-12-03 | Planification launchd + agent déclencheur `WatchPaths` | Validée |
+| D-08 | 2026-12-03 | Python 3.12 géré par `uv` (le Mac n'a que Python 3.9 système) | Validée |
+| D-09 | 2026-12-03 | Identifiants courts `o1…oN` et clés JSON courtes dans les échanges IA (O6) | Validée |
+| D-10 | 2026-12-14 | Migration initiale = exécution de `db/schema.sql` ; modèles SQLAlchemy écrits à partir de la Phase 3 | Validée |
+| D-11 | 2026-12-14 | Front exécuté et testé dans `node:22` (Docker) ; Node hôte non utilisé | Validée |
+
+## D-05 — Conformité Claude Code (source : code.claude.com/docs/en/legal-and-compliance, consulté le 2026-12-03)
+- La connexion OAuth (abonnement) est destinée à l'« usage ordinaire » de Claude Code par l'abonné. Les limites annoncées supposent un **usage individuel ordinaire**.
+- Interdit : proposer la connexion Claude.ai dans sa propre application à d'autres personnes, faire transiter des requêtes d'autres utilisateurs par un abonnement, **collecter/stocker/relayer les identifiants ou jetons de session**. Le SDK Agent dans un produit → clé API.
+- Autorisé : un utilisateur connecté avec **son propre abonnement** au **binaire Claude Code non modifié**.
+- **Conclusion** : JobHunter appelle le binaire `claude` officiel, sur le Mac de l'abonné, pour son seul usage, sans jamais lire ni copier les jetons. Conforme, sous réserve de rester dans un volume « ordinaire » : budget plafonné (quelques dizaines d'appels/jour), pas d'exécution continue.
+- Pas de SDK Agent, pas de paquet `anthropic`.
+- Risque suivi : la doc indique que `--bare` (qui n'utilise pas l'abonnement) « deviendra le comportement par défaut de `-p` dans une version future ». À surveiller à chaque mise à jour du CLI ; le test `jobhunter ai check` détectera la régression. Repli : épingler la version du CLI.
+
+## D-06 — Paramètres `claude -p`
+`--system-prompt-file` (remplace le prompt système par défaut), `--tools ""`, `--max-turns 1`, `--strict-mcp-config`, `--setting-sources project` depuis `ai-sandbox/` vide (aucun hook, plugin, CLAUDE.md, MCP utilisateur), `--disable-slash-commands`, `--no-session-persistence`, `--output-format json`, `--json-schema`, `--model`.
+Exclu : `--bare` (exige une clé API).
+À confirmer en Phase 6 (CLI non installé sur le Mac au 2026-12-03) : authentification conservée avec `--setting-sources project`, présence de `structured_output` dans la sortie, consommation d'un appel minimal.
+
+## D-07 — Planification
+launchd (`StartCalendarInterval`) plutôt que cron : rattrapage après veille, natif. Le bouton « Lancer » passe par un fichier déposé dans `data/run-requests/` surveillé par un agent launchd (`WatchPaths`) → aucun processus permanent, et l'API conteneurisée n'a pas besoin d'accéder à `claude`.
+Inconvénient : installation des agents par `jobhunter schedule install` (une commande).
+
+## D-08 — Python
+Python 3.9 système trop ancien (FastAPI/SQLAlchemy 2 récents, typage). `uv` installe Python 3.12 dans le projet sans toucher au système.
+
+## D-10 — Migration initiale
+`0001` exécute `db/schema.sql` (référence validée en Phase 1) plutôt qu'une réécriture en opérations Alembic.
++ Aucune divergence possible avec le schéma testé ; pas de double maintenance.
+− Pas d'autogénération sur cette révision. Les migrations suivantes seront écrites en Alembic classique, à partir des modèles SQLAlchemy introduits en Phase 3 ; `schema.sql` restera la photo de la v1.
+La table `alembic_version` est placée dans un schéma `alembic` dédié, pour que `downgrade` (DROP SCHEMA public) fonctionne.
+
+## D-11 — Node
+Node hôte 20.11 trop ancien pour Vite 8 (exige `node:util.styleText`).
+Option retenue : front lancé, linté et testé dans `node:22-alpine` (`make check-front`) → aucun changement sur le Mac.
+Alternative écartée : mettre à jour Node sur l'hôte (impact sur les autres projets).

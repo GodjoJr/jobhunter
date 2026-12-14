@@ -1,0 +1,15 @@
+# JobHunter — Sources et restrictions
+
+| Source | Méthode | Accès | Restrictions | Phase | Statut |
+|---|---|---|---|---|---|
+| France Travail | API Offres d'emploi v2 (OAuth2 client credentials) | Compte gratuit francetravail.io | Quotas d'appels de l'API ; réutilisation selon la licence des offres ; certaines offres partenaires sans lien direct | 3 | À faire |
+| Greenhouse | `boards-api.greenhouse.io/v1/boards/{slug}/jobs` | Public, sans clé | Rate limit raisonnable | 4 | À faire |
+| Lever | `api.lever.co/v0/postings/{slug}` | Public | idem | 4 | À faire |
+| Ashby | `api.ashbyhq.com/posting-api/job-board/{slug}` | Public | idem | 4 | À faire |
+| Welcome Kit (WTTJ) | Job boards publics des entreprises | Public | Vérifier CGU et format en Phase 4 | 4 | À définir |
+| IDFM PRIM (trajets) | API itinéraires (Navitia) | Clé gratuite PRIM | Quotas à vérifier ; cache par commune | 4 | À faire |
+| LinkedIn, WTTJ, Indeed, APEC, HelloWork | Alertes email (IMAP, boîte dédiée) | Mot de passe d'application | **Aucun scraping** (CGU, anti-bot) | 10 | À faire |
+| Manuel | Formulaire URL + texte | — | — | 3 | À faire |
+| EURES | — | Réservé partenaires | Exclu | — | Exclu |
+
+Règles : respect robots.txt et CGU, User-Agent identifié, aucun contournement de CAPTCHA/connexion/anti-bot. Endpoints ATS et quotas à revérifier au moment de l'implémentation.

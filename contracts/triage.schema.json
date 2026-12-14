@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "jobhunter/triage/v1",
+  "title": "Triage d'un lot d'offres (passe 1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["items"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "go", "reason"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^o[0-9]{1,2}$"},
+          "go": {"type": "boolean"},
+          "reason": {"type": "string", "maxLength": 80}
+        }
+      }
+    }
+  }
+}

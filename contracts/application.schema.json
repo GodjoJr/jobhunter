@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "jobhunter/application/v1",
+  "title": "Documents de candidature pour une offre",
+  "description": "Chaque affirmation factuelle référence les éléments du profil (ids) qui la justifient ; le contrôle anti-invention vérifie ces ids.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lang", "letter", "message", "highlights", "answers"],
+  "properties": {
+    "lang": {"enum": ["fr", "en"]},
+    "letter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "refs"],
+      "properties": {
+        "text": {"type": "string", "minLength": 200, "maxLength": 3500},
+        "refs": {"type": "array", "items": {"type": "string", "pattern": "^(exp|edu|cert|proj|skill)_[a-z0-9_]+$"}}
+      }
+    },
+    "message": {"type": "string", "maxLength": 600},
+    "highlights": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "text"],
+        "properties": {
+          "ref": {"type": "string", "pattern": "^(exp|edu|cert|proj)_[a-z0-9_]+$"},
+          "text": {"type": "string", "maxLength": 300}
+        }
+      }
+    },
+    "answers": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["q", "a"],
+        "properties": {
+          "q": {"type": "string", "maxLength": 200},
+          "a": {"type": "string", "maxLength": 800}
+        }
+      }
+    }
+  }
+}

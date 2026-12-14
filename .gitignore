@@ -1,0 +1,9 @@
+.env
+data/
+.venv/
+__pycache__/
+node_modules/
+dist/
+.DS_Store
+# Archive locale (données personnelles)
+docs/historique/
