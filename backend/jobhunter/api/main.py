@@ -1,8 +1,10 @@
 from fastapi import FastAPI, Response
 
+from jobhunter.api.offers import router as offers_router
 from jobhunter.core.db import db_ok
 
 app = FastAPI(title="JobHunter", version="0.1.0")
+app.include_router(offers_router)
 
 
 @app.get("/api/health")

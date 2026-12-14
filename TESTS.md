@@ -23,5 +23,17 @@
 | Base arrêtée | `compose stop db` → 503 `degraded`, puis retour 200 | OK |
 | Cycle `downgrade base` → `upgrade head` | Alembic depuis l'hôte | OK |
 
+## Phase 3a — 2026-12-14
+| Test | Méthode | Résultat |
+|---|---|---|
+| Normalisation (titre, famille, entreprise, lieu ×7, contrat ×5, télétravail ×5, salaire ×6, URL, empreinte) | pytest unitaire | OK — 35 cas |
+| Création + normalisation, valeurs explicites prioritaires | pytest + PostgreSQL `jobhunter_test` | OK |
+| Doublon exact (contenu, URL canonique) → 409 avec id existant | idem | OK |
+| Validation des entrées (titre vide, description courte, URL invalide, contrat inconnu) → 422 | idem | OK |
+| Liste : filtres, recherche sans accents, pagination, tri salaire | idem | OK |
+| Détail, 404, id invalide ; archivage historisé, statut invalide → 422 | idem | OK |
+| Front : formatage salaire, liste + filtres, formulaire + doublon, archivage | vitest | OK — 6 tests |
+| Recette manuelle navigateur (stack Docker) : ajout → fiche → archivage → liste vide ; doublon URL → 409 | navigateur | OK |
+
 ## Stratégie (phases suivantes)
 pytest (unitaires + intégration sur PostgreSQL de test), fixtures réseau, CLI Claude mocké ; Vitest pour le front ; tests e2e Playwright ciblés.

@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react";
+import { api, CONTRACT_LABELS, formatDate, formatSalary, REMOTE_LABELS, STATUS_LABELS, type OfferDetail } from "./api";
+
+export default function OfferView({ id, onBack }: { id: string; onBack: () => void }) {
+  const [offer, setOffer] = useState<OfferDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.get(id).then(setOffer).catch((e) => setError(e.message));
+  }, [id]);
+
+  const toggleArchive = () =>
+    offer && api.setStatus(offer.id, offer.status === "archivee" ? "active" : "archivee").then(setOffer).catch((e) => setError(e.message));
+
+  return (
+    <section>
+      <button className="mb-4 text-sm text-blue-800" onClick={onBack}>← Retour à la liste</button>
+      {error && <p className="text-red-700">Erreur : {error}</p>}
+      {offer && (
+        <article className="rounded border bg-white p-4">
+          <h2 className="text-xl font-semibold">{offer.title_raw}</h2>
+          <p className="text-slate-700">{offer.company_raw ?? "Entreprise non précisée"}</p>
+          <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+            <dt className="text-slate-500">Lieu</dt><dd>{offer.location_raw ?? "—"}{offer.postcode && !offer.location_raw?.includes(offer.postcode) ? ` · ${offer.postcode}` : ""}</dd>
+            <dt className="text-slate-500">Contrat</dt><dd>{CONTRACT_LABELS[offer.contract]}</dd>
+            <dt className="text-slate-500">Télétravail</dt><dd>{REMOTE_LABELS[offer.remote]}</dd>
+            <dt className="text-slate-500">Salaire</dt><dd>{formatSalary(offer)}</dd>
+            <dt className="text-slate-500">Famille</dt><dd>{offer.title_family ?? "—"}</dd>
+            <dt className="text-slate-500">Source</dt><dd>{offer.sources.join(", ")}</dd>
+            <dt className="text-slate-500">Ajoutée le</dt><dd>{formatDate(offer.collected_at)}</dd>
+            <dt className="text-slate-500">Statut</dt><dd>{STATUS_LABELS[offer.status]}</dd>
+          </dl>
+          <div className="mt-3 flex gap-3">
+            {offer.original_url && (
+              <a className="rounded bg-blue-700 px-3 py-1 text-sm text-white" href={offer.original_url} target="_blank" rel="noopener noreferrer">Voir l'annonce d'origine</a>
+            )}
+            <button className="rounded border px-3 py-1 text-sm" onClick={toggleArchive}>
+              {offer.status === "archivee" ? "Réactiver" : "Archiver"}
+            </button>
+          </div>
+          <h3 className="mt-6 font-semibold">Description</h3>
+          <div className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{offer.description}</div>
+        </article>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,64 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import { formatSalary } from "./api";
+import OfferForm from "./OfferForm";
+import OfferList from "./OfferList";
+import OfferView from "./OfferView";
+
+afterEach(() => vi.restoreAllMocks());
+
+const offer = {
+  id: "11111111-1111-1111-1111-111111111111",
+  title_raw: "Développeur PHP", title_family: "backend", company_raw: "Acme",
+  city: "Paris", department: "75", remote: "hybride", contract: "cdi",
+  salary_min: 45000, salary_max: 55000, salary_period: "annuel",
+  published_at: null, collected_at: "2026-12-14T10:00:00Z", status: "active", sources: ["manuel"],
+};
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+
+test("formatSalary", () => {
+  expect(formatSalary(offer)).toBe("45 k€ – 55 k€/an");
+  expect(formatSalary({ salary_min: 500, salary_max: 500, salary_period: "journalier" })).toBe("500 €/jour");
+  expect(formatSalary({ salary_min: null, salary_max: null, salary_period: null })).toBe("—");
+});
+
+test("la liste affiche les offres et transmet les filtres", async () => {
+  const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(json({ items: [offer], total: 1, page: 1, page_size: 25 }));
+  const onOpen = vi.fn();
+  render(<OfferList onOpen={onOpen} />);
+  fireEvent.click(await screen.findByText("Développeur PHP"));
+  expect(onOpen).toHaveBeenCalledWith(offer.id);
+  expect(screen.getByRole("cell", { name: "Hybride" })).toBeInTheDocument();
+
+  fireEvent.change(screen.getByLabelText("Contrat"), { target: { value: "cdi" } });
+  await waitFor(() => expect(String(fetchMock.mock.calls.at(-1)![0])).toContain("contract=cdi"));
+});
+
+test("le formulaire envoie l'offre et signale un doublon", async () => {
+  const fetchMock = vi.spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(json({ ...offer, description: "x" }, 201))
+    .mockResolvedValueOnce(json({ detail: { message: "Offre déjà enregistrée", offer_id: "dup-id" } }, 409));
+  const onCreated = vi.fn();
+  render(<OfferForm onCreated={onCreated} onCancel={() => {}} />);
+  fireEvent.change(screen.getByLabelText(/Intitulé/), { target: { value: "Développeur PHP" } });
+  fireEvent.change(screen.getByLabelText(/Description/), { target: { value: "Une description assez longue." } });
+  fireEvent.click(screen.getByText("Enregistrer"));
+  await waitFor(() => expect(onCreated).toHaveBeenCalledWith(offer.id));
+  const sent = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
+  expect(sent).toEqual({ title: "Développeur PHP", description: "Une description assez longue." });
+
+  fireEvent.click(screen.getByText("Enregistrer"));
+  fireEvent.click(await screen.findByText("Voir l'offre existante"));
+  expect(onCreated).toHaveBeenLastCalledWith("dup-id");
+});
+
+test("la fiche permet d'archiver", async () => {
+  const detail = { ...offer, description: "Texte", location_raw: "Paris", postcode: "75011", original_url: "https://x.fr", apply_url: null, updated_at: "" };
+  const fetchMock = vi.spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(json(detail))
+    .mockResolvedValueOnce(json({ ...detail, status: "archivee" }));
+  render(<OfferView id={offer.id} onBack={() => {}} />);
+  fireEvent.click(await screen.findByText("Archiver"));
+  expect(await screen.findByText("Réactiver")).toBeInTheDocument();
+  expect(fetchMock.mock.calls[1][1]!.method).toBe("PATCH");
+});

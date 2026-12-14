@@ -7,7 +7,7 @@ Principe : incréments **verticaux** — chaque phase livre un outil utilisable 
 | **0** | Cadrage, cahier des charges, roadmap | Specs validées | — | Terminé |
 | **1** | Architecture, schéma BDD, contrats JSON, revue CGU Claude Code, décisions D-01→D-04 | ARCHITECTURE.md, DECISIONS.md, MCD | 0 | Terminé |
 | **2** | Monorepo, Docker Compose (Postgres, API, front), Alembic, CI locale (lint+tests), doc d'installation | `docker compose up` → API + front vides | 1 | Terminé |
-| **3** | Modèle d'offre, connecteur **France Travail**, ajout manuel, normalisation, déduplication, liste + détail des offres (UI minimale) | **Première valeur** : offres réelles, dédupliquées, consultables | 2 | À faire |
+| **3** | Modèle d'offre, connecteur **France Travail**, ajout manuel, normalisation, déduplication, liste + détail des offres (UI minimale) | **Première valeur** : offres réelles, dédupliquées, consultables | 2 | En cours (3a terminée) |
 | **4** | Connecteurs **ATS** (Greenhouse, Lever, Ashby, Welcome Kit…), pré-filtrage par règles (CDI, IDF, temps de trajet ≤ 1 h 30 via IDFM), filtres UI, historique des collectes | Recherche multi-sources filtrée | 3 | À faire |
 | **5** | Profil candidat (saisie manuelle), suivi des candidatures (kanban), dashboard KPI | Outil de suivi complet **sans IA** | 3 | À faire |
 | **6** | Worker Claude Code CLI : file d'attente, lots, JSON strict, cache, quota, reprise, garde-fous API, optimisations O1–O7, calibrage sur jeu de référence | Pipeline IA robuste (testé avec CLI mocké + réel) | 4, 5 | À faire |
