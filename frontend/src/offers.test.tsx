@@ -12,7 +12,7 @@ const offer = {
   title_raw: "Développeur PHP", title_family: "backend", company_raw: "Acme",
   city: "Paris", department: "75", remote: "hybride", contract: "cdi",
   salary_min: 45000, salary_max: 55000, salary_period: "annuel",
-  published_at: null, collected_at: "2026-12-14T10:00:00Z", status: "active", sources: ["manuel"], duplicate_count: 2,
+  published_at: null, collected_at: "2026-12-14T10:00:00Z", status: "active", prefilter: "retenue", prefilter_reasons: ["contrat non précisé"], sources: ["manuel"], duplicate_count: 2,
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -31,6 +31,8 @@ test("la liste affiche les offres et transmet les filtres", async () => {
   expect(onOpen).toHaveBeenCalledWith(offer.id);
   expect(screen.getByRole("cell", { name: "Hybride" })).toBeInTheDocument();
   expect(screen.getByText("+2 doublon(s)")).toBeInTheDocument();
+  expect(screen.getByText("contrat non précisé")).toBeInTheDocument();
+  expect(String(fetchMock.mock.calls[0][0])).toContain("prefilter=retenue");
 
   fireEvent.change(screen.getByLabelText("Contrat"), { target: { value: "cdi" } });
   await waitFor(() => expect(String(fetchMock.mock.calls.at(-1)![0])).toContain("contract=cdi"));
@@ -77,4 +79,20 @@ test("la fiche affiche les doublons et permet de les séparer", async () => {
   fireEvent.click(screen.getByText("Séparer"));
   await waitFor(() => expect(screen.queryByText("Séparer")).not.toBeInTheDocument());
   expect(String(fetchMock.mock.calls[1][0])).toBe("/api/dedup-groups/g1/split");
+});
+
+test("entreprises suivies : liste, désactivation, ajout", async () => {
+  const { default: Companies } = await import("./Companies");
+  const c = { id: "c1", company_name: "Acme", company_normalized: "acme", ats: "lever", board_slug: "acme", enabled: true, origin: "liste_depart", discovered_at: "", last_checked_at: null, offers: 3 };
+  const fetchMock = vi.spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(json([c]))
+    .mockResolvedValueOnce(json({ ...c, enabled: false }))
+    .mockResolvedValueOnce(json({ detail: "Aucun job board Greenhouse, Lever ou Ashby trouvé pour « Zzz »" }, 404));
+  render(<Companies />);
+  fireEvent.click(await screen.findByLabelText("Suivre Acme"));
+  await waitFor(() => expect(screen.getByText("0 suivie(s) sur 1")).toBeInTheDocument());
+  expect(JSON.parse(fetchMock.mock.calls[1][1]!.body as string)).toEqual({ enabled: false });
+  fireEvent.change(screen.getByLabelText("Nom de l'entreprise"), { target: { value: "Zzz" } });
+  fireEvent.click(screen.getByText("Ajouter"));
+  expect(await screen.findByText(/Aucun job board/)).toBeInTheDocument();
 });

@@ -1,6 +1,6 @@
 # JobHunter — Suivi des tâches
 
-Dernière mise à jour : 2026-12-14 · Phase en cours : **4 — ATS publics, pré-filtrage, trajets** (présentation, en attente de validation)
+Dernière mise à jour : 2026-12-14 · Phase en cours : **4 — ATS publics, pré-filtrage, trajets** (4a terminée ; 4b à valider)
 
 ## Phase 0 — Cadrage — Terminé
 ## Phase 1 — Architecture — Terminé (validée le 2026-12-14, D-05→D-09 validées)
@@ -42,7 +42,25 @@ Fichiers créés : `backend/jobhunter/{models/__init__.py, pipeline/normalize.py
 
 Fichiers créés : `backend/jobhunter/{connectors/base.py, connectors/france_travail.py, pipeline/ingest.py, pipeline/collect.py, pipeline/groups.py, api/runs.py}`, `backend/tests/{test_france_travail.py, test_ingest_collect.py, fixtures/france_travail_search.json}`, `frontend/src/Runs.tsx`. Modifiés : `cli.py`, `config.py`, `models`, `normalize.py`, `manual.py`, `api/offers.py`, `schemas/offers.py`, front (api, liste, fiche, App), `Makefile`, `.env.example`.
 
+## Phase 4a — Sites carrière et tri — Terminé
+| Tâche | Statut |
+|---|---|
+| Connecteurs Greenhouse, Lever, Ashby ; Welcome Kit écarté (D-14) | Terminé |
+| Référentiel communes IDF + reconnaissance des lieux | Terminé |
+| Entreprises suivies : liste de départ, découverte, ajout manuel (migration 0002) | Terminé |
+| Pré-filtrage déterministe avec motifs (D-15) | Terminé |
+| Collecte toutes sources, expiration, CLI | Terminé |
+| Interface : tri retenues/écartées, page Entreprises suivies | Terminé |
+| Tests (94 back, 8 front), collecte réelle, recette | Terminé |
+
+Résultat réel : 59 boards suivis, 711 offres IDF, **69 retenues**.
+Cas limites à arbitrer par l'utilisateur (écartés par défaut, D-15) : AI/GenAI engineer, ML engineer, data engineer, DevOps/SRE/infrastructure, engineering manager, security engineer.
+
+Fichiers créés : `backend/jobhunter/{connectors/ats.py, pipeline/geo.py, pipeline/prefilter.py, pipeline/discovery.py, api/companies.py, data/communes_idf.json, data/ats_seed.txt}`, `backend/alembic/versions/0002_ats_tracking.py`, `backend/tests/{test_geo.py, test_ats.py, fixtures/ats.py}`, `frontend/src/Companies.tsx`. Modifiés : ingest, collect, cli, models, normalize, api/offers, schemas, front (api, liste, fiche, App, tests), Makefile.
+
 ## Décisions récentes
+- 2026-12-14 — D-14 (proposée) : ATS Greenhouse/Lever/Ashby, Welcome Kit écarté, hors IDF non stocké.
+- 2026-12-14 — D-15 (proposée) : règles de pré-filtrage.
 - 2026-12-14 — D-13 (proposée) : recherche France Travail par ROME M1805 ; doublons approchés pg_trgm + Jaccard.
 - 2026-12-14 — D-12 : candidature automatisée avec validation groupée ; Phase 12 prévue après la 9 (cahier v0.4).
 
@@ -54,6 +72,8 @@ Fichiers créés : `backend/jobhunter/{connectors/base.py, connectors/france_tra
 - `ARCHITECTURE.md` mentionne `docs/` pour la doc ; elle reste à la racine (lisibilité) — à harmoniser.
 
 ## Prochaines actions
-1. Utilisateur : envoyer la demande d'accès API Offres d'emploi (formulaire de contact francetravail.io). Une fois accordée : `make collect`, puis vérifier volume/pertinence (D-13).
-2. Valider la Phase 4 (présentée le 2026-12-14).
-3. Avant Phase 6 : installer Claude Code CLI et se connecter.
+1. Utilisateur : tester (`make collect`, puis http://127.0.0.1:5173) ; arbitrer les cas limites du tri (D-15) ; valider D-13 à D-15.
+2. Utilisateur : créer une clé gratuite PRIM (prim.iledefrance-mobilites.fr) pour la 4b → `.env`.
+3. Valider la Phase 4b (temps de trajet).
+4. Utilisateur : demande d'accès API Offres d'emploi France Travail (brouillon fourni).
+5. Avant Phase 6 : installer Claude Code CLI et se connecter.

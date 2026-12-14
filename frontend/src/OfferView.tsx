@@ -34,6 +34,11 @@ export default function OfferView({ id, onBack, onOpen }: { id: string; onBack: 
             <dt className="text-slate-500">Source</dt><dd>{offer.sources.map(sourceLabel).join(", ")}</dd>
             <dt className="text-slate-500">Ajoutée le</dt><dd>{formatDate(offer.collected_at)}</dd>
             <dt className="text-slate-500">Statut</dt><dd>{STATUS_LABELS[offer.status]}</dd>
+            <dt className="text-slate-500">Tri automatique</dt>
+            <dd className={offer.prefilter === "rejetee" ? "text-red-700" : ""}>
+              {offer.prefilter === "rejetee" ? "Écartée" : offer.prefilter === "retenue" ? "Retenue" : "En attente"}
+              {offer.prefilter_reasons.length > 0 && ` — ${offer.prefilter_reasons.join(" · ")}`}
+            </dd>
           </dl>
           <div className="mt-3 flex gap-3">
             {offer.original_url && (

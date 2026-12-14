@@ -100,12 +100,12 @@ def dept_from_postcode(cp: str) -> str:
 
 
 _CONTRACTS = [
-    ("alternance", r"alternance|apprentissage|apprenti|contrat pro"),
-    ("stage", r"\bstage\b|\bstagiaire\b|internship"),
-    ("freelance", r"freelance|free-lance|independant|portage|\btjm\b"),
+    ("alternance", r"alternance|apprentissage|apprenti|contrat pro|apprentice|work[- ]study"),
+    ("stage", r"\bstage\b|\bstagiaire\b|\bintern(ship)?\b"),
+    ("freelance", r"freelance|free-lance|independant|portage|\btjm\b|\bcontractor\b"),
     ("interim", r"interim"),
-    ("cdd", r"\bcdd\b|duree determinee"),
-    ("cdi", r"\bcdi\b|duree indeterminee|permanent"),
+    ("cdd", r"\bcdd\b|duree determinee|fixed[- ]term|temporary contract"),
+    ("cdi", r"\bcdi\b|duree indeterminee|\bpermanent\b"),
 ]
 
 
@@ -120,7 +120,8 @@ def detect_contract(text: str) -> str:
 def detect_remote(text: str) -> str:
     t = fold(text)
     if re.search(
-        r"full[\s-]?remote|100\s*% (en )?(teletravail|remote)|teletravail (complet|total)", t
+        r"full[\s-]?remote|fully remote|remote[- ]first|100\s*% (en )?(teletravail|remote)|teletravail (complet|total)",
+        t,
     ):
         return "full_remote"
     if re.search(r"hybride|\bremote\b|teletravail|\d\s*jours? (de )?(teletravail|remote)", t):

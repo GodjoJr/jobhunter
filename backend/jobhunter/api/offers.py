@@ -80,6 +80,7 @@ def list_offers(
     contract: Contract | None = None,
     remote: Remote | None = None,
     department: str | None = Query(None, max_length=3),
+    prefilter: Literal["retenue", "rejetee", "en_attente", ""] = "retenue",
     sort: Literal["recent", "published", "salary"] = "recent",
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
@@ -92,6 +93,8 @@ def list_offers(
     )
     if status:
         stmt = stmt.where(JobOffer.status == status)
+    if prefilter:
+        stmt = stmt.where(JobOffer.prefilter == prefilter)
     if contract:
         stmt = stmt.where(JobOffer.contract == contract)
     if remote:

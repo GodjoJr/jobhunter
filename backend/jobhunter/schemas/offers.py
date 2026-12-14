@@ -41,6 +41,8 @@ class OfferSummary(BaseModel):
     published_at: datetime | None
     collected_at: datetime
     status: Status
+    prefilter: Literal["en_attente", "retenue", "rejetee"]
+    prefilter_reasons: list[str]
     sources: list[str] = []
     duplicate_count: int = 0
 
@@ -91,3 +93,25 @@ class RunOut(BaseModel):
     stats: dict
     error: str | None
     errors: list[str] = []
+
+
+class AtsCompanyOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    company_name: str | None
+    company_normalized: str
+    ats: str
+    board_slug: str
+    enabled: bool
+    origin: str
+    discovered_at: datetime
+    last_checked_at: datetime | None
+    offers: int = 0
+
+
+class AtsCompanyPatch(BaseModel):
+    enabled: bool
+
+
+class AtsCompanyIn(BaseModel):
+    name: str = Field(min_length=2, max_length=100)

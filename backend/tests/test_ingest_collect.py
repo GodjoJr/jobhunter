@@ -35,9 +35,14 @@ def test_ingest_outcomes(client):
         assert ingest(s, "france_travail", "A", offer())[0] == "created"
         assert ingest(s, "france_travail", "A", offer())[0] == "unchanged"
         assert ingest(s, "france_travail", "A", offer(salary="50k€"))[0] == "updated"
+        s.commit()  # sources vues dans des transactions distinctes (comme deux collectes)
         # même contenu depuis une autre source → rattaché à la même offre
         outcome, oid = ingest(s, "ats_lever", "L1", offer(salary="50k€"))
         assert outcome == "merged"
+        # la source rattachée ne réécrit pas l'offre (pas d'aller-retour entre sources)
+        assert (
+            ingest(s, "ats_lever", "L1", offer(salary="50k€", location="Paris"))[0] == "unchanged"
+        )
         # titre légèrement différent, description quasi identique → groupé
         outcome, gid = ingest(
             s,

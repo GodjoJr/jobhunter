@@ -5,7 +5,7 @@ const PAGE_SIZE = 25;
 const input = "rounded border border-slate-300 px-2 py-1 text-sm";
 
 export default function OfferList({ onOpen }: { onOpen: (id: string) => void }) {
-  const [filters, setFilters] = useState({ q: "", status: "active", contract: "", remote: "", department: "", sort: "recent" });
+  const [filters, setFilters] = useState({ q: "", prefilter: "retenue", status: "active", contract: "", remote: "", department: "", sort: "recent" });
   const [page, setPage] = useState(1);
   const [data, setData] = useState<OfferPage | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +29,11 @@ export default function OfferList({ onOpen }: { onOpen: (id: string) => void }) 
     <section>
       <div className="mb-4 flex flex-wrap gap-2">
         <input className={input} placeholder="Titre ou entreprise" value={filters.q} onChange={set("q")} aria-label="Recherche" />
+        <select className={input} value={filters.prefilter} onChange={set("prefilter")} aria-label="Tri automatique">
+          <option value="retenue">Retenues</option>
+          <option value="rejetee">Écartées</option>
+          <option value="">Retenues et écartées</option>
+        </select>
         <select className={input} value={filters.status} onChange={set("status")} aria-label="Statut">
           <option value="">Tous statuts</option>
           {Object.entries(STATUS_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -67,6 +72,9 @@ export default function OfferList({ onOpen }: { onOpen: (id: string) => void }) 
                   <td className="p-2 font-medium text-blue-800">
                     {o.title_raw}
                     {o.duplicate_count > 0 && <span className="ml-2 rounded bg-slate-200 px-1 text-xs text-slate-700">+{o.duplicate_count} doublon(s)</span>}
+                    {o.prefilter_reasons.length > 0 && (
+                      <div className={`text-xs font-normal ${o.prefilter === "rejetee" ? "text-red-700" : "text-slate-500"}`}>{o.prefilter_reasons.join(" · ")}</div>
+                    )}
                   </td>
                   <td className="p-2">{o.company_raw ?? "—"}</td>
                   <td className="p-2">{o.city ?? "—"}{o.department ? ` (${o.department})` : ""}</td>

@@ -14,6 +14,8 @@
 | D-10 | 2026-12-14 | Migration initiale = exécution de `db/schema.sql` ; modèles SQLAlchemy écrits à partir de la Phase 3 | Validée |
 | D-11 | 2026-12-14 | Front exécuté et testé dans `node:22` (Docker) ; Node hôte non utilisé | Validée |
 | D-12 | 2026-12-14 | Candidature automatisée avec validation groupée ; Phase 12 prévue, après la 9 | Validée |
+| D-14 | 2026-12-14 | ATS : Greenhouse, Lever, Ashby (API publiques) ; Welcome Kit écarté ; offres hors IDF non stockées ; liste de départ + découverte | Proposée |
+| D-15 | 2026-12-14 | Pré-filtrage : CDI (contrat non précisé conservé), intitulés de développement, IDF (lieu non précisé conservé) | Proposée |
 | D-13 | 2026-12-14 | Recherche France Travail par code ROME M1805 + départements IDF + CDI ; doublons approchés : pg_trgm (titre) puis Jaccard de 5-grammes (description), en Python | Proposée |
 
 ## D-05 — Conformité Claude Code (source : code.claude.com/docs/en/legal-and-compliance, consulté le 2026-12-03)
@@ -58,3 +60,19 @@ Retenu : Phase 12 prévue (plus optionnelle), exécutée après la 9. Envoi auto
 - Recherche par **code ROME M1805** (Études et développement informatique) plutôt que par mots-clés : couvre tous les intitulés de développeur sans liste à maintenir. Mots-clés complémentaires possibles (`source.config.motsCles`). À vérifier au premier test réel : volume et pertinence ; si > 1 150 résultats, découper par département.
 - Doublon approché : présélection SQL (même entreprise normalisée, même département, ±14 j, similarité de titre pg_trgm ≥ 0,6), puis confirmation par **Jaccard de 5-grammes de mots** sur la description (≥ 0,5). Plus simple que MinHash/simhash (aucune dépendance) et suffisant au volume attendu (quelques centaines d'offres/jour, ≤ 5 candidats comparés). Seuils dans la configuration.
 - Doublon exact (même texte ou même URL de candidature) : la source est rattachée à l'offre existante ; doublon approché : offres distinctes dans un même groupe, séparables.
+
+## D-14 — Connecteurs ATS
+- **Greenhouse, Lever, Ashby** : API JSON publiques de lecture des job boards, sans clé. Formats vérifiés sur des boards réels le 2026-12-14.
+- **Welcome Kit écarté** : son API exige une clé propre à chaque entreprise ; les pages WTTJ relèvent du scraping exclu. Couverture WTTJ → alertes email (Phase 10).
+- **Offres hors Île-de-France non stockées** (comptées « hors zone ») : les grands groupes publient des centaines de postes internationaux ; les stocker n'apporte rien et alourdit la base. Les offres sans lieu précis ou en télétravail sont conservées.
+- **Entreprises suivies** : liste de départ (`backend/jobhunter/data/ats_seed.txt`, ~150 entreprises tech IDF) + découverte depuis les entreprises des offres collectées + ajout manuel. Un nom est testé sur les 3 ATS avec 2–3 identifiants plausibles ; sondages mémorisés 90 jours (`ats_probe`).
+- **Expiration** : une offre absente d'un board lu avec succès passe en « expirée » (historisé).
+- Rythme : 0,5 s entre boards, 0,3 s entre sondages, User-Agent identifié.
+
+## D-15 — Pré-filtrage déterministe
+Règles (modifiables dans `search_criteria`, défauts dans `pipeline/prefilter.py`) :
+- contrat CDI ; **contrat non précisé conservé** (fréquent sur les ATS anglophones, où « Full-time » ne dit pas CDI) ;
+- intitulé de **développement** (développeur, *software/backend/frontend/fullstack… engineer*, ingénieur logiciel…) ; exclus : stage, alternance, freelance, sales, manager, designer, support… ;
+- département IDF ; lieu non précisé ou télétravail conservés avec remarque.
+Les offres écartées restent consultables (filtre « Écartées ») avec leurs motifs ; les ajouts manuels sont toujours retenus.
+À ajuster après retour utilisateur : DevOps, SRE, data engineer, engineering manager sont **écartés** par défaut.

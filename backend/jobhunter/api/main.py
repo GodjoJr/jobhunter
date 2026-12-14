@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Response
 
+from jobhunter.api.companies import router as companies_router
 from jobhunter.api.offers import groups_router
 from jobhunter.api.offers import router as offers_router
 from jobhunter.api.runs import router as runs_router
@@ -9,6 +10,7 @@ app = FastAPI(title="JobHunter", version="0.1.0")
 app.include_router(offers_router)
 app.include_router(groups_router)
 app.include_router(runs_router)
+app.include_router(companies_router)
 
 
 @app.get("/api/health")

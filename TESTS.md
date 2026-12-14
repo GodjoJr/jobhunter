@@ -48,5 +48,22 @@
 | Recette navigateur (données fictives, supprimées ensuite) : liste, badge, fiche, Séparer, page Collectes | navigateur | OK |
 | **Collecte réelle France Travail** | `make collect` | **Bloqué** — `invalid_client` : identifiants de `.env` refusés |
 
+## Phase 4a — 2026-12-14
+| Test | Méthode | Résultat |
+|---|---|---|
+| Reconnaissance des lieux (20 cas : multi-lieux, alias, CP, hors IDF, télétravail) | pytest | OK |
+| Mapping Greenhouse / Lever / Ashby (contrat, télétravail, salaire, lieu, HTML) | pytest, réponses au format réel | OK |
+| Connecteur : hors zone ignoré, offres masquées, board en erreur / absent | pytest, `MockTransport` | OK |
+| Découverte : identifiants candidats, sondage, mémorisation, relance | pytest + PostgreSQL | OK |
+| Pré-filtrage (10 cas) | pytest | OK |
+| Collecte ATS + tri + expiration d'une offre retirée | pytest + PostgreSQL | OK |
+| API entreprises suivies (ajout trouvé / introuvable, désactivation) | pytest | OK |
+| Front : filtre de tri, motifs, page entreprises | vitest | OK — 8 tests |
+| **Découverte réelle** (liste de départ) | `make discover` | 148 testées → 59 boards (Greenhouse, Lever, Ashby) |
+| **Collecte réelle** | `make collect` | 711 offres IDF reçues (1 614 hors IDF ignorées), 683 nouvelles, 23 regroupées, 5 doublons exacts ; **69 retenues**, 615 écartées ; 1 min 20 |
+| Seconde collecte | `make collect` ×2 | 100 % inchangées (après correctif) |
+| Vérification manuelle d'échantillons (25 retenues, 40 + 60 écartées) | lecture | Retenues pertinentes ; écartées conformes à D-15 (cas limites listés dans TASKS) |
+| Recette navigateur : liste retenues, page Entreprises suivies | navigateur | OK |
+
 ## Stratégie (phases suivantes)
 pytest (unitaires + intégration sur PostgreSQL de test), fixtures réseau, CLI Claude mocké ; Vitest pour le front ; tests e2e Playwright ciblés.

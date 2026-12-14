@@ -17,6 +17,8 @@ export type OfferSummary = {
   published_at: string | null;
   collected_at: string;
   status: Status;
+  prefilter: "en_attente" | "retenue" | "rejetee";
+  prefilter_reasons: string[];
   sources: string[];
   duplicate_count: number;
 };
@@ -24,6 +26,8 @@ export type OfferSummary = {
 export type DuplicateRef = { id: string; title_raw: string; company_raw: string | null; city: string | null; sources: string[]; is_master: boolean };
 
 export type Run = { id: string; trigger: string; steps: string[]; state: string; started_at: string; finished_at: string | null; stats: Record<string, number>; error: string | null; errors: string[] };
+
+export type AtsCompany = { id: string; company_name: string | null; company_normalized: string; ats: string; board_slug: string; enabled: boolean; origin: string; discovered_at: string; last_checked_at: string | null; offers: number };
 
 export type OfferDetail = OfferSummary & {
   description: string;
@@ -81,6 +85,11 @@ export const api = {
     fetch(`/api/dedup-groups/${groupId}/split`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer_id: offerId }) })
       .then((r) => { if (!r.ok) throw new ApiError(r.status, `Erreur ${r.status}`); }),
   runs: () => request<Run[]>("/api/runs"),
+  companies: () => request<AtsCompany[]>("/api/ats-companies"),
+  addCompany: (name: string) =>
+    request<AtsCompany[]>("/api/ats-companies", { method: "POST", body: JSON.stringify({ name }) }),
+  setCompanyEnabled: (id: string, enabled: boolean) =>
+    request<AtsCompany>(`/api/ats-companies/${id}`, { method: "PATCH", body: JSON.stringify({ enabled }) }),
   setStatus: (id: string, status: Status) =>
     request<OfferDetail>(`/api/offers/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
 };
@@ -95,6 +104,7 @@ export const REMOTE_LABELS: Record<Remote, string> = {
 export const SOURCE_LABELS: Record<string, string> = {
   manuel: "Ajout manuel", france_travail: "France Travail", ats_greenhouse: "Greenhouse",
   ats_lever: "Lever", ats_ashby: "Ashby", ats_welcomekit: "Welcome Kit",
+  greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby",
 };
 export const sourceLabel = (s: string) => SOURCE_LABELS[s] ?? s;
 

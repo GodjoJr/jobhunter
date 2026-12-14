@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-14 — Phase 4a (sites carrière, tri automatique)
+- Connecteurs Greenhouse, Lever, Ashby (API publiques) ; offres hors Île-de-France ignorées à la collecte ; offres retirées d'un board → « expirée ».
+- Référentiel des 1 266 communes d'Île-de-France (geo.api.gouv.fr) : reconnaissance des lieux (« Dublin; Paris, France », « La Défense », codes postaux).
+- Entreprises suivies : liste de départ (149 noms), découverte depuis les offres, ajout manuel ; sondages mémorisés 90 j (migration `0002`).
+- Pré-filtrage déterministe (CDI, intitulés de développement, IDF) avec motifs ; offres écartées consultables.
+- `jobhunter collect [all|…]`, `jobhunter discover`, `jobhunter prefilter` ; `make collect` = toutes les sources actives (France Travail désactivée en attendant l'accès).
+- Interface : filtre Retenues/Écartées, motifs, page « Entreprises suivies » (ajout, suivi on/off).
+- Correctif : une offre fusionnée n'est mise à jour que par sa source d'origine (plus d'aller-retour entre sources).
+
 ## 0.3.0 — 2026-12-14 — Phase 3b (France Travail, dédoublonnage)
 - Connecteur API France Travail « Offres d'emploi v2 » : OAuth2, CDI, Île-de-France (lots de 5 départements), métier ROME M1805, pagination `range`, collecte incrémentale (`publieeDepuis`), reprise sur 401/429/5xx, recherche tronquée signalée.
 - Ingestion commune à toutes les sources (`pipeline/ingest.py`) : mise à jour historisée, doublon exact (empreinte, URL canonique) rattaché, doublon approché (entreprise + département + titres pg_trgm + ±14 j, confirmé par similarité des descriptions) regroupé.

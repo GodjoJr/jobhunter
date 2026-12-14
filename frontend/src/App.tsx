@@ -3,6 +3,7 @@ import OfferForm from "./OfferForm";
 import OfferList from "./OfferList";
 import OfferView from "./OfferView";
 import Runs from "./Runs";
+import Companies from "./Companies";
 
 type Health = { status: string; database: boolean };
 
@@ -35,11 +36,14 @@ export default function App() {
       <header className="mb-6 flex items-center gap-4">
         <h1 className="cursor-pointer text-2xl font-semibold" onClick={() => go("/")}>JobHunter</h1>
         <button className="rounded bg-blue-700 px-3 py-1 text-sm text-white" onClick={() => go("/new")}>+ Ajouter une offre</button>
+        <button className="text-sm text-blue-800" onClick={() => go("/companies")}>Entreprises suivies</button>
         <button className="text-sm text-blue-800" onClick={() => go("/runs")}>Collectes</button>
         <span className={`ml-auto text-sm ${ok ? "text-green-700" : "text-amber-700"}`}>{label}</span>
       </header>
       {route === "/new" ? (
         <OfferForm onCreated={(id) => go(`/offers/${id}`)} onCancel={() => go("/")} />
+      ) : route === "/companies" ? (
+        <Companies />
       ) : route === "/runs" ? (
         <Runs />
       ) : offerId ? (

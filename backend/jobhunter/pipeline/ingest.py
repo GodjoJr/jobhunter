@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from jobhunter.core.config import settings
 from jobhunter.models import DedupGroup, JobOffer, JobOfferHistory, JobOfferSource
 from jobhunter.pipeline import normalize as n
+from jobhunter.pipeline.geo import resolve
 
 Outcome = Literal["created", "updated", "unchanged", "merged", "grouped"]
 
@@ -62,12 +63,15 @@ class OfferInput:
 def build_fields(data: OfferInput) -> dict:
     description = n.clean_description(data.description)
     title_norm = n.normalize_title(data.title)
+    geo = resolve(" ".join(filter(None, [data.location, data.postcode])))
     loc = n.parse_location(data.location)
-    if data.postcode:
-        loc.postcode = data.postcode
-        loc.department = n.dept_from_postcode(data.postcode)
     if data.city:
         loc.city = n.parse_location(data.city).city
+    city = geo.city or (None if geo.scope == "remote" else loc.city)
+    postcode = geo.postcode or data.postcode or loc.postcode
+    department = (
+        geo.department or loc.department or (n.dept_from_postcode(postcode) if postcode else None)
+    )
     salary = n.parse_salary(data.salary)
     text = f"{data.title}\n{description}"
     apply_url = data.apply_url or data.url
@@ -80,12 +84,12 @@ def build_fields(data: OfferInput) -> dict:
         description=description,
         skills_extracted=data.skills,
         location_raw=data.location,
-        city=loc.city,
-        postcode=loc.postcode,
-        department=loc.department,
-        insee_code=data.insee_code,
+        city=city,
+        postcode=postcode,
+        department=department,
+        insee_code=data.insee_code or geo.insee_code,
         remote=data.remote or n.detect_remote(text),
-        contract=data.contract or n.detect_contract(text),
+        contract=data.contract or _contract(data.title, text),
         salary_min=salary.min,
         salary_max=salary.max,
         salary_period=salary.period,
@@ -97,6 +101,12 @@ def build_fields(data: OfferInput) -> dict:
         apply_url_canonical=n.canonical_url(apply_url),
         content_hash=n.content_hash(data.title, data.company, description),
     )
+
+
+def _contract(title: str, text: str) -> str:
+    """L'intitulé prime : la description cite souvent d'autres contrats (stages, alternances…)."""
+    by_title = n.detect_contract(title)
+    return by_title if by_title != "inconnu" else n.detect_contract(text)
 
 
 def find_exact(session: Session, fields: dict) -> uuid.UUID | None:
@@ -146,6 +156,7 @@ def ingest(
     source_offer_id: str,
     data: OfferInput,
     raw: dict | None = None,
+    criteria: dict | None = None,
 ) -> tuple[Outcome, uuid.UUID]:
     """Enregistre une offre ; ne commite pas (l'appelant gère la transaction)."""
     fields = build_fields(data)
@@ -156,6 +167,11 @@ def ingest(
         link.last_seen_at = now
         link.raw_payload = raw
         offer = session.get(JobOffer, link.offer_id)
+        primary = min(
+            offer.sources, key=lambda x: (x.first_seen_at, x.source_id, x.source_offer_id)
+        )
+        if (primary.source_id, primary.source_offer_id) != (source_id, source_offer_id):
+            return "unchanged", offer.id  # seule la source d'origine met à jour l'offre
         changes = {
             k: [getattr(offer, k), fields[k]] for k in TRACKED if getattr(offer, k) != fields[k]
         }
@@ -164,6 +180,7 @@ def ingest(
         session.add(JobOfferHistory(offer_id=offer.id, changes=_jsonable(changes)))
         for k, v in fields.items():
             setattr(offer, k, v)
+        _prefilter(session, offer, criteria)
         return "updated", offer.id
 
     def attach(offer_id: uuid.UUID) -> None:
@@ -179,6 +196,8 @@ def ingest(
 
     if existing_id := find_exact(session, fields):
         attach(existing_id)
+        session.flush()
+        _prefilter(session, session.get(JobOffer, existing_id), criteria)
         return "merged", existing_id
 
     similar = find_similar(session, fields)
@@ -186,10 +205,19 @@ def ingest(
     session.add(offer)
     session.flush()
     attach(offer.id)
+    session.flush()
+    _prefilter(session, offer, criteria)
     if similar:
         _group_with(session, similar, offer)
         return "grouped", offer.id
     return "created", offer.id
+
+
+def _prefilter(session: Session, offer: JobOffer, criteria: dict | None) -> None:
+    from jobhunter.pipeline import prefilter
+
+    session.refresh(offer, ["sources"])
+    prefilter.apply(offer, criteria or prefilter.load_criteria(session))
 
 
 def _jsonable(changes: dict) -> dict:

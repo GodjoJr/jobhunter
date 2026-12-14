@@ -138,3 +138,33 @@ class CollectionError(Base):
     occurred_at: Mapped[datetime] = mapped_column(server_default=func.now())
     message: Mapped[str] = mapped_column(Text)
     context: Mapped[dict | None] = mapped_column(JSONB)
+
+
+class AtsCompany(Base):
+    __tablename__ = "ats_company"
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=func.gen_random_uuid()
+    )
+    company_normalized: Mapped[str] = mapped_column(Text)
+    company_name: Mapped[str | None] = mapped_column(Text)
+    ats: Mapped[str] = mapped_column(Text)
+    board_slug: Mapped[str] = mapped_column(Text)
+    enabled: Mapped[bool] = mapped_column(default=True)
+    origin: Mapped[str] = mapped_column(Text, default="decouverte")
+    discovered_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    last_checked_at: Mapped[datetime | None]
+
+
+class AtsProbe(Base):
+    __tablename__ = "ats_probe"
+    company_normalized: Mapped[str] = mapped_column(Text, primary_key=True)
+    company_name: Mapped[str] = mapped_column(Text)
+    probed_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    found: Mapped[bool]
+
+
+class SearchCriteria(Base):
+    __tablename__ = "search_criteria"
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True, default=1)
+    data: Mapped[dict] = mapped_column(JSONB)
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
