@@ -1,13 +1,18 @@
 import { useEffect, useState } from "react";
-import { api, CONTRACT_LABELS, formatDate, formatSalary, REMOTE_LABELS, STATUS_LABELS, type OfferDetail } from "./api";
+import { api, CONTRACT_LABELS, formatDate, formatSalary, REMOTE_LABELS, sourceLabel, STATUS_LABELS, type OfferDetail } from "./api";
 
-export default function OfferView({ id, onBack }: { id: string; onBack: () => void }) {
+export default function OfferView({ id, onBack, onOpen }: { id: string; onBack: () => void; onOpen: (id: string) => void }) {
   const [offer, setOffer] = useState<OfferDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const load = () => api.get(id).then(setOffer).catch((e) => setError(e.message));
   useEffect(() => {
-    api.get(id).then(setOffer).catch((e) => setError(e.message));
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  const split = (offerId: string) =>
+    offer?.dedup_group_id && api.split(offer.dedup_group_id, offerId).then(load).catch((e) => setError(e.message));
 
   const toggleArchive = () =>
     offer && api.setStatus(offer.id, offer.status === "archivee" ? "active" : "archivee").then(setOffer).catch((e) => setError(e.message));
@@ -26,7 +31,7 @@ export default function OfferView({ id, onBack }: { id: string; onBack: () => vo
             <dt className="text-slate-500">Télétravail</dt><dd>{REMOTE_LABELS[offer.remote]}</dd>
             <dt className="text-slate-500">Salaire</dt><dd>{formatSalary(offer)}</dd>
             <dt className="text-slate-500">Famille</dt><dd>{offer.title_family ?? "—"}</dd>
-            <dt className="text-slate-500">Source</dt><dd>{offer.sources.join(", ")}</dd>
+            <dt className="text-slate-500">Source</dt><dd>{offer.sources.map(sourceLabel).join(", ")}</dd>
             <dt className="text-slate-500">Ajoutée le</dt><dd>{formatDate(offer.collected_at)}</dd>
             <dt className="text-slate-500">Statut</dt><dd>{STATUS_LABELS[offer.status]}</dd>
           </dl>
@@ -38,6 +43,20 @@ export default function OfferView({ id, onBack }: { id: string; onBack: () => vo
               {offer.status === "archivee" ? "Réactiver" : "Archiver"}
             </button>
           </div>
+          {offer.duplicates.length > 0 && (
+            <div className="mt-6 rounded border border-amber-300 bg-amber-50 p-3 text-sm">
+              <h3 className="font-semibold">Probablement la même offre, publiée ailleurs</h3>
+              <ul className="mt-2 space-y-1">
+                {offer.duplicates.map((d) => (
+                  <li key={d.id} className="flex items-center gap-3">
+                    <button className="text-blue-800 underline" onClick={() => onOpen(d.id)}>{d.title_raw}</button>
+                    <span className="text-slate-600">{d.company_raw ?? "—"} · {d.city ?? "—"} · {d.sources.map(sourceLabel).join(", ")}</span>
+                    <button className="ml-auto rounded border px-2 text-xs" onClick={() => split(d.id)} title="Ce n'est pas la même offre">Séparer</button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <h3 className="mt-6 font-semibold">Description</h3>
           <div className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{offer.description}</div>
         </article>

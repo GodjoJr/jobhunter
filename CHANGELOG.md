@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-14 — Phase 3b (France Travail, dédoublonnage)
+- Connecteur API France Travail « Offres d'emploi v2 » : OAuth2, CDI, Île-de-France (lots de 5 départements), métier ROME M1805, pagination `range`, collecte incrémentale (`publieeDepuis`), reprise sur 401/429/5xx, recherche tronquée signalée.
+- Ingestion commune à toutes les sources (`pipeline/ingest.py`) : mise à jour historisée, doublon exact (empreinte, URL canonique) rattaché, doublon approché (entreprise + département + titres pg_trgm + ±14 j, confirmé par similarité des descriptions) regroupé.
+- Commande `jobhunter collect france-travail [--full]` / `make collect` ; historique dans `pipeline_run`, erreurs dans `collection_error`.
+- API : `POST /api/dedup-groups/{id}/split`, `POST /api/dedup-groups/merge`, `GET /api/runs` ; la liste n'affiche que l'offre maîtresse de chaque groupe.
+- Interface : badge « +N doublon(s) », colonne Source, bloc « publiée ailleurs » avec bouton Séparer, page Collectes.
+
 ## 0.2.0 — 2026-12-14 — Phase 3a (Ajout manuel et consultation)
 - Modèles SQLAlchemy : `source`, `dedup_group`, `job_offer`, `job_offer_source`, `job_offer_history`.
 - Normalisation (`pipeline/normalize.py`) : titre, famille de poste, entreprise, lieu (ville, CP, département dont Corse/DOM), contrat, télétravail, salaire, nettoyage HTML, URL canonique, empreinte de contenu.

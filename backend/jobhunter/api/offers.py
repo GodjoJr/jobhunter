@@ -6,20 +6,25 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from jobhunter.core.deps import SessionDep
-from jobhunter.models import JobOffer, JobOfferHistory
+from jobhunter.models import DedupGroup, JobOffer, JobOfferHistory
+from jobhunter.pipeline import groups
 from jobhunter.pipeline.manual import DuplicateOffer, create_manual_offer
 from jobhunter.pipeline.normalize import fold
 from jobhunter.schemas.offers import (
     Contract,
+    DuplicateRef,
+    MergeIn,
     OfferDetail,
     OfferManualIn,
     OfferPage,
     OfferPatch,
     OfferSummary,
     Remote,
+    SplitIn,
     Status,
 )
 
+COMPUTED = {"sources", "duplicate_count", "duplicates"}
 router = APIRouter(prefix="/api/offers", tags=["offres"])
 
 SORTS = {
@@ -30,8 +35,34 @@ SORTS = {
 
 
 def _dump(offer: JobOffer, model: type[OfferSummary]) -> OfferSummary:
-    fields = {f: getattr(offer, f) for f in model.model_fields if f != "sources"}
+    fields = {f: getattr(offer, f) for f in model.model_fields if f not in COMPUTED}
     return model(**fields, sources=sorted({s.source_id for s in offer.sources}))
+
+
+def _detail(session: Session, offer: JobOffer) -> OfferDetail:
+    out = _dump(offer, OfferDetail)
+    if offer.dedup_group_id:
+        group = session.get(DedupGroup, offer.dedup_group_id)
+        members = session.scalars(
+            select(JobOffer)
+            .options(selectinload(JobOffer.sources))
+            .where(JobOffer.dedup_group_id == offer.dedup_group_id, JobOffer.id != offer.id)
+            .order_by(JobOffer.collected_at)
+        ).all()
+        out.duplicates = [
+            DuplicateRef(
+                **{
+                    "id": m.id,
+                    "title_raw": m.title_raw,
+                    "company_raw": m.company_raw,
+                    "city": m.city,
+                    "sources": sorted({s.source_id for s in m.sources}),
+                    "is_master": m.id == group.master_offer_id,
+                }
+            )
+            for m in members
+        ]
+    return out
 
 
 def _get(session: Session, offer_id: uuid.UUID) -> JobOffer:
@@ -53,7 +84,12 @@ def list_offers(
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
 ) -> OfferPage:
-    stmt = select(JobOffer)
+    # Une seule ligne par groupe de doublons : l'offre maîtresse.
+    stmt = (
+        select(JobOffer)
+        .outerjoin(DedupGroup, JobOffer.dedup_group_id == DedupGroup.id)
+        .where(or_(JobOffer.dedup_group_id.is_(None), DedupGroup.master_offer_id == JobOffer.id))
+    )
     if status:
         stmt = stmt.where(JobOffer.status == status)
     if contract:
@@ -74,14 +110,26 @@ def list_offers(
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()
-    return OfferPage(
-        items=[_dump(o, OfferSummary) for o in rows], total=total, page=page, page_size=page_size
+    sizes = dict(
+        session.execute(
+            select(JobOffer.dedup_group_id, func.count())
+            .where(
+                JobOffer.dedup_group_id.in_({o.dedup_group_id for o in rows if o.dedup_group_id})
+            )
+            .group_by(JobOffer.dedup_group_id)
+        ).all()
     )
+    items = []
+    for o in rows:
+        item = _dump(o, OfferSummary)
+        item.duplicate_count = sizes.get(o.dedup_group_id, 1) - 1
+        items.append(item)
+    return OfferPage(items=items, total=total, page=page, page_size=page_size)
 
 
 @router.get("/{offer_id}", response_model=OfferDetail)
 def get_offer(offer_id: uuid.UUID, session: SessionDep) -> OfferDetail:
-    return _dump(_get(session, offer_id), OfferDetail)
+    return _detail(session, _get(session, offer_id))
 
 
 @router.post("/manual", response_model=OfferDetail, status_code=201)
@@ -92,7 +140,7 @@ def add_manual(data: OfferManualIn, session: SessionDep) -> OfferDetail:
         raise HTTPException(
             409, {"message": "Offre déjà enregistrée", "offer_id": str(dup.offer_id)}
         ) from None
-    return _dump(_get(session, offer.id), OfferDetail)
+    return _detail(session, _get(session, offer.id))
 
 
 @router.patch("/{offer_id}", response_model=OfferDetail)
@@ -104,4 +152,17 @@ def patch_offer(offer_id: uuid.UUID, data: OfferPatch, session: SessionDep) -> O
         )
         offer.status = data.status
         session.commit()
-    return _dump(_get(session, offer_id), OfferDetail)
+    return _detail(session, _get(session, offer_id))
+
+
+groups_router = APIRouter(prefix="/api/dedup-groups", tags=["doublons"])
+
+
+@groups_router.post("/{group_id}/split", status_code=204)
+def split_group(group_id: uuid.UUID, data: SplitIn, session: SessionDep) -> None:
+    groups.split(session, group_id, data.offer_id)
+
+
+@groups_router.post("/merge")
+def merge_offers(data: MergeIn, session: SessionDep) -> dict:
+    return {"group_id": groups.merge(session, data.offer_ids)}

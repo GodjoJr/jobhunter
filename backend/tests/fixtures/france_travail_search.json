@@ -1,0 +1,42 @@
+{
+  "resultats": [
+    {
+      "id": "200TEST1",
+      "intitule": "Développeur PHP Symfony (H/F)",
+      "description": "Nous recherchons un développeur PHP Symfony pour rejoindre notre équipe produit. Vous travaillerez sur notre API et nos outils internes. Télétravail 2 jours par semaine.",
+      "dateCreation": "2026-12-10T09:15:00.000Z",
+      "dateActualisation": "2026-12-11T08:00:00.000Z",
+      "lieuTravail": {"libelle": "75 - Paris 11e Arrondissement", "codePostal": "75011", "commune": "75111"},
+      "entreprise": {"nom": "EXEMPLE LOGICIEL"},
+      "typeContrat": "CDI",
+      "alternance": false,
+      "salaire": {"libelle": "Annuel de 45000.0 Euros à 55000.0 Euros sur 12.0 mois"},
+      "competences": [{"code": "1", "libelle": "PHP"}, {"code": "2", "libelle": "Symfony"}],
+      "origineOffre": {"origine": "1", "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/200TEST1"}
+    },
+    {
+      "id": "200TEST2",
+      "intitule": "Développeur Full Stack React / Node",
+      "description": "Au sein d'une PME, vous développez des applications web en React et Node.js.",
+      "dateCreation": "2026-12-09T10:00:00.000Z",
+      "lieuTravail": {"libelle": "92 - NANTERRE", "codePostal": "92000", "commune": "92050"},
+      "entreprise": {"nom": "Démo Conseil SAS"},
+      "typeContrat": "CDI",
+      "salaire": {"libelle": "Mensuel de 3500.0 Euros sur 12 mois"},
+      "origineOffre": {
+        "origine": "2",
+        "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/200TEST2",
+        "partenaires": [{"nom": "PARTENAIRE", "url": "https://jobs.exemple-partenaire.fr/offre/987?utm_source=ft"}]
+      }
+    },
+    {
+      "id": "200TEST3",
+      "intitule": "Développeur web en alternance",
+      "description": "Alternance de 24 mois en développement web.",
+      "dateCreation": "2026-12-08T10:00:00.000Z",
+      "lieuTravail": {"libelle": "93 - Montreuil", "codePostal": "93100"},
+      "typeContrat": "CDD",
+      "alternance": true
+    }
+  ]
+}

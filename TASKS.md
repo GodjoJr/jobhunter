@@ -1,6 +1,6 @@
 # JobHunter — Suivi des tâches
 
-Dernière mise à jour : 2026-12-14 · Phase en cours : **3b — France Travail et dédoublonnage** (À faire, en attente de validation)
+Dernière mise à jour : 2026-12-14 · Phase en cours : **3b — France Travail et dédoublonnage** (développée ; test réel en attente d'identifiants valides)
 
 ## Phase 0 — Cadrage — Terminé
 ## Phase 1 — Architecture — Terminé (validée le 2026-12-14, D-05→D-09 validées)
@@ -30,7 +30,20 @@ Fichiers créés : `README.md`, `CHANGELOG.md`, `Makefile`, `.env.example`, `.gi
 
 Fichiers créés : `backend/jobhunter/{models/__init__.py, pipeline/normalize.py, pipeline/manual.py, schemas/offers.py, api/offers.py, core/deps.py}`, `backend/tests/{conftest.py, test_normalize.py, test_offers_api.py}`, `frontend/src/{api.ts, OfferList.tsx, OfferView.tsx, OfferForm.tsx, offers.test.tsx}`. Modifiés : `api/main.py`, `App.tsx`, `App.test.tsx`, `Makefile`, `pyproject.toml`.
 
+## Phase 3b — France Travail et dédoublonnage — En attente
+| Tâche | Statut |
+|---|---|
+| Connecteur France Travail (OAuth2, pagination, reprise, incrémental) | Terminé |
+| Ingestion commune + dédoublonnage exact et approché | Terminé |
+| `jobhunter collect` / `make collect`, historique des collectes | Terminé |
+| API et UI : groupes de doublons (séparer/fusionner), page Collectes | Terminé (fusion : API seulement) |
+| Tests (56 back, 7 front) + recette navigateur sur données fictives | Terminé |
+| Collecte réelle France Travail | **Bloqué** — identifiants refusés (`invalid_client`) |
+
+Fichiers créés : `backend/jobhunter/{connectors/base.py, connectors/france_travail.py, pipeline/ingest.py, pipeline/collect.py, pipeline/groups.py, api/runs.py}`, `backend/tests/{test_france_travail.py, test_ingest_collect.py, fixtures/france_travail_search.json}`, `frontend/src/Runs.tsx`. Modifiés : `cli.py`, `config.py`, `models`, `normalize.py`, `manual.py`, `api/offers.py`, `schemas/offers.py`, front (api, liste, fiche, App), `Makefile`, `.env.example`.
+
 ## Décisions récentes
+- 2026-12-14 — D-13 (proposée) : recherche France Travail par ROME M1805 ; doublons approchés pg_trgm + Jaccard.
 - 2026-12-14 — D-12 : candidature automatisée avec validation groupée ; Phase 12 prévue après la 9 (cahier v0.4).
 
 ## Problèmes connus
@@ -41,7 +54,7 @@ Fichiers créés : `backend/jobhunter/{models/__init__.py, pipeline/normalize.py
 - `ARCHITECTURE.md` mentionne `docs/` pour la doc ; elle reste à la racine (lisibilité) — à harmoniser.
 
 ## Prochaines actions
-1. Utilisateur : tester l'application (README) et faire ses retours.
-2. Utilisateur : créer un compte francetravail.io et une application avec l'API « Offres d'emploi v2 » → identifiants dans `.env`.
-3. Valider la Phase 3b → développement.
+1. Utilisateur : corriger les identifiants France Travail dans `.env` (identifiant client commençant par `PAR_…` et clé secrète, depuis francetravail.io > Mon espace > application), vérifier l'abonnement à « Offres d'emploi v2 ».
+2. Lancer `make collect` → vérifier volume, pertinence (D-13), doublons → clôturer la Phase 3.
+3. Présentation de la Phase 4 (ATS publics, pré-filtrage, trajets IDFM).
 4. Avant Phase 6 : installer Claude Code CLI et se connecter.

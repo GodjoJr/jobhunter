@@ -14,6 +14,7 @@
 | D-10 | 2026-12-14 | Migration initiale = exécution de `db/schema.sql` ; modèles SQLAlchemy écrits à partir de la Phase 3 | Validée |
 | D-11 | 2026-12-14 | Front exécuté et testé dans `node:22` (Docker) ; Node hôte non utilisé | Validée |
 | D-12 | 2026-12-14 | Candidature automatisée avec validation groupée ; Phase 12 prévue, après la 9 | Validée |
+| D-13 | 2026-12-14 | Recherche France Travail par code ROME M1805 + départements IDF + CDI ; doublons approchés : pg_trgm (titre) puis Jaccard de 5-grammes (description), en Python | Proposée |
 
 ## D-05 — Conformité Claude Code (source : code.claude.com/docs/en/legal-and-compliance, consulté le 2026-12-03)
 - La connexion OAuth (abonnement) est destinée à l'« usage ordinaire » de Claude Code par l'abonné. Les limites annoncées supposent un **usage individuel ordinaire**.
@@ -52,3 +53,8 @@ Retenu : Phase 12 prévue (plus optionnelle), exécutée après la 9. Envoi auto
 + Intervention réduite à quelques minutes/jour ; garde-fou contre hallucination, doublon, erreur de ciblage.
 − Pas de zéro-clic. Certains formulaires ATS ont un CAPTCHA ou des champs spécifiques → bascule en dépôt manuel (taux réel mesuré en recette Phase 12).
 Écarté : envoi sans validation (erreur irréversible chez le recruteur) ; automatisation LinkedIn/Indeed/WTTJ/APEC/HelloWork (CGU, risque de bannissement).
+
+## D-13 — Collecte France Travail et dédoublonnage approché
+- Recherche par **code ROME M1805** (Études et développement informatique) plutôt que par mots-clés : couvre tous les intitulés de développeur sans liste à maintenir. Mots-clés complémentaires possibles (`source.config.motsCles`). À vérifier au premier test réel : volume et pertinence ; si > 1 150 résultats, découper par département.
+- Doublon approché : présélection SQL (même entreprise normalisée, même département, ±14 j, similarité de titre pg_trgm ≥ 0,6), puis confirmation par **Jaccard de 5-grammes de mots** sur la description (≥ 0,5). Plus simple que MinHash/simhash (aucune dépendance) et suffisant au volume attendu (quelques centaines d'offres/jour, ≤ 5 candidats comparés). Seuils dans la configuration.
+- Doublon exact (même texte ou même URL de candidature) : la source est rattachée à l'offre existante ; doublon approché : offres distinctes dans un même groupe, séparables.

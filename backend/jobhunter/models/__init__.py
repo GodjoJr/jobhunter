@@ -109,3 +109,32 @@ class JobOfferHistory(Base):
     )
     changed_at: Mapped[datetime] = mapped_column(server_default=func.now())
     changes: Mapped[dict] = mapped_column(JSONB)
+
+
+RUN_STATES = ("requested", "running", "success", "partial", "failed", "quota_reached")
+
+
+class PipelineRun(Base):
+    __tablename__ = "pipeline_run"
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=func.gen_random_uuid()
+    )
+    trigger: Mapped[str] = mapped_column(Text)
+    steps: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    state: Mapped[str] = mapped_column(_enum("run_state", *RUN_STATES), default="requested")
+    started_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    finished_at: Mapped[datetime | None]
+    stats: Mapped[dict] = mapped_column(JSONB, default=dict)
+    error: Mapped[str | None] = mapped_column(Text)
+
+
+class CollectionError(Base):
+    __tablename__ = "collection_error"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    run_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID, ForeignKey("pipeline_run.id", ondelete="CASCADE")
+    )
+    source_id: Mapped[str | None] = mapped_column(Text, ForeignKey("source.id"))
+    occurred_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    message: Mapped[str] = mapped_column(Text)
+    context: Mapped[dict | None] = mapped_column(JSONB)

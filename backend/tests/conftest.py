@@ -35,5 +35,5 @@ def database():
 @pytest.fixture
 def client(database):
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE job_offer, dedup_group CASCADE"))
+        conn.execute(text("TRUNCATE job_offer, dedup_group, pipeline_run CASCADE"))
     return TestClient(app)

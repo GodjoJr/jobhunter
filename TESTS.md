@@ -35,5 +35,18 @@
 | Front : formatage salaire, liste + filtres, formulaire + doublon, archivage | vitest | OK — 6 tests |
 | Recette manuelle navigateur (stack Docker) : ajout → fiche → archivage → liste vide ; doublon URL → 409 | navigateur | OK |
 
+## Phase 3b — 2026-12-14
+| Test | Méthode | Résultat |
+|---|---|---|
+| Mapping France Travail (lieu, salaire « sur 12 mois », partenaire, alternance, compétences) | pytest, fixture anonymisée | OK |
+| Paramètres, pagination 206/Content-Range, 204, lots de départements, anti-doublon intra-collecte | pytest, `httpx.MockTransport` | OK |
+| 401 → nouveau jeton, 429 → nouvel essai, authentification refusée, recherche tronquée | idem | OK |
+| Ingestion : créée / inchangée / mise à jour historisée / doublon exact / groupé / non groupé (autre entreprise, autre description) | pytest + PostgreSQL | OK |
+| Liste = offres maîtresses + nb de doublons ; scission ; fusion ; 404 | idem | OK |
+| Collecte : stats, incrémentale, échec historisé, offre invalide → run partiel ; CLI sans identifiants | idem | OK |
+| Front : badge doublons, séparation, salaire décimal | vitest | OK — 7 tests |
+| Recette navigateur (données fictives, supprimées ensuite) : liste, badge, fiche, Séparer, page Collectes | navigateur | OK |
+| **Collecte réelle France Travail** | `make collect` | **Bloqué** — `invalid_client` : identifiants de `.env` refusés |
+
 ## Stratégie (phases suivantes)
 pytest (unitaires + intégration sur PostgreSQL de test), fixtures réseau, CLI Claude mocké ; Vitest pour le front ; tests e2e Playwright ciblés.

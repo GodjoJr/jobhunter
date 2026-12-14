@@ -42,6 +42,16 @@ class OfferSummary(BaseModel):
     collected_at: datetime
     status: Status
     sources: list[str] = []
+    duplicate_count: int = 0
+
+
+class DuplicateRef(BaseModel):
+    id: uuid.UUID
+    title_raw: str
+    company_raw: str | None
+    city: str | None
+    sources: list[str]
+    is_master: bool
 
 
 class OfferDetail(OfferSummary):
@@ -51,6 +61,8 @@ class OfferDetail(OfferSummary):
     original_url: str | None
     apply_url: str | None
     updated_at: datetime
+    dedup_group_id: uuid.UUID | None = None
+    duplicates: list[DuplicateRef] = []
 
 
 class OfferPage(BaseModel):
@@ -58,3 +70,24 @@ class OfferPage(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class SplitIn(BaseModel):
+    offer_id: uuid.UUID
+
+
+class MergeIn(BaseModel):
+    offer_ids: list[uuid.UUID] = Field(min_length=2, max_length=20)
+
+
+class RunOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    trigger: str
+    steps: list[str]
+    state: str
+    started_at: datetime
+    finished_at: datetime | None
+    stats: dict
+    error: str | None
+    errors: list[str] = []

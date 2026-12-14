@@ -79,19 +79,19 @@ def parse_location(raw: str | None) -> Location:
     loc = Location()
     if m := re.search(r"\b(\d{5})\b", s):
         loc.postcode = m.group(1)
-        loc.department = _dept_from_postcode(loc.postcode)
+        loc.department = dept_from_postcode(loc.postcode)
         s = s.replace(m.group(1), " ")
     elif m := re.search(r"(?:^|\(|\s)(2[AB]|\d{2,3})(?:\)|\s*-|$)", s, re.I):
         loc.department = m.group(1).upper()
         s = s[: m.start(1)] + " " + s[m.end(1) :]
     city = re.sub(r"[()\-,]", " ", s)
-    city = re.sub(r"\b\d+\s*(e|er|eme|ème)\b", " ", city, flags=re.I)
+    city = re.sub(r"\b\d+\s*(e|er|eme|ème)\b|\barrondissement\b", " ", city, flags=re.I)
     city = re.sub(r"\s+", " ", city).strip()
     loc.city = city.title() if city else None
     return loc
 
 
-def _dept_from_postcode(cp: str) -> str:
+def dept_from_postcode(cp: str) -> str:
     if cp.startswith("97"):
         return cp[:3]
     if cp.startswith("20"):
@@ -142,6 +142,7 @@ def parse_salary(raw: str | None) -> Salary:
     if not raw:
         return Salary()
     t = fold(raw).replace(" ", " ")
+    t = re.sub(r"sur \d+(?:[.,]\d+)? mois", " ", t)
     t = re.sub(r"(\d)[ .](\d{3})\b", r"\1\2", t)
     nums = [float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)?", t)]
     if re.search(r"\d\s*k", t):
@@ -177,3 +178,14 @@ def canonical_url(url: str | None) -> str | None:
 def content_hash(title: str, company: str | None, description: str) -> str:
     key = "\n".join([normalize_title(title), normalize_company(company) or "", fold(description)])
     return hashlib.sha256(key.encode()).hexdigest()
+
+
+def shingles(text: str, k: int = 5) -> set[str]:
+    words = re.findall(r"\w+", fold(text))
+    if len(words) < k:
+        return {" ".join(words)} if words else set()
+    return {" ".join(words[i : i + k]) for i in range(len(words) - k + 1)}
+
+
+def jaccard(a: set[str], b: set[str]) -> float:
+    return len(a & b) / len(a | b) if a and b else 0.0

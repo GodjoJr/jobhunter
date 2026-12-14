@@ -18,7 +18,12 @@ export type OfferSummary = {
   collected_at: string;
   status: Status;
   sources: string[];
+  duplicate_count: number;
 };
+
+export type DuplicateRef = { id: string; title_raw: string; company_raw: string | null; city: string | null; sources: string[]; is_master: boolean };
+
+export type Run = { id: string; trigger: string; steps: string[]; state: string; started_at: string; finished_at: string | null; stats: Record<string, number>; error: string | null; errors: string[] };
 
 export type OfferDetail = OfferSummary & {
   description: string;
@@ -27,6 +32,8 @@ export type OfferDetail = OfferSummary & {
   original_url: string | null;
   apply_url: string | null;
   updated_at: string;
+  dedup_group_id: string | null;
+  duplicates: DuplicateRef[];
 };
 
 export type OfferPage = { items: OfferSummary[]; total: number; page: number; page_size: number };
@@ -70,6 +77,10 @@ export const api = {
   get: (id: string) => request<OfferDetail>(`/api/offers/${id}`),
   create: (data: ManualOffer) =>
     request<OfferDetail>("/api/offers/manual", { method: "POST", body: JSON.stringify(data) }),
+  split: (groupId: string, offerId: string) =>
+    fetch(`/api/dedup-groups/${groupId}/split`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer_id: offerId }) })
+      .then((r) => { if (!r.ok) throw new ApiError(r.status, `Erreur ${r.status}`); }),
+  runs: () => request<Run[]>("/api/runs"),
   setStatus: (id: string, status: Status) =>
     request<OfferDetail>(`/api/offers/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
 };
@@ -81,13 +92,19 @@ export const CONTRACT_LABELS: Record<Contract, string> = {
 export const REMOTE_LABELS: Record<Remote, string> = {
   sur_site: "Sur site", hybride: "Hybride", full_remote: "Full remote", inconnu: "Non précisé",
 };
+export const SOURCE_LABELS: Record<string, string> = {
+  manuel: "Ajout manuel", france_travail: "France Travail", ats_greenhouse: "Greenhouse",
+  ats_lever: "Lever", ats_ashby: "Ashby", ats_welcomekit: "Welcome Kit",
+};
+export const sourceLabel = (s: string) => SOURCE_LABELS[s] ?? s;
+
 export const STATUS_LABELS: Record<Status, string> = {
   active: "Active", expiree: "Expirée", archivee: "Archivée",
 };
 
 export function formatSalary(o: Pick<OfferSummary, "salary_min" | "salary_max" | "salary_period">) {
   if (o.salary_min == null) return "—";
-  const f = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)} k€` : `${n} €`);
+  const f = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} k€` : `${n} €`);
   const range = o.salary_min === o.salary_max ? f(o.salary_min) : `${f(o.salary_min)} – ${f(o.salary_max!)}`;
   const unit = { annuel: "/an", mensuel: "/mois", journalier: "/jour", horaire: "/h" }[o.salary_period ?? ""] ?? "";
   return range + unit;
