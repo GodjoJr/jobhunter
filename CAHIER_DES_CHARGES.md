@@ -1,7 +1,7 @@
 # JobHunter — Cahier des charges (Phase 0)
 
 Statut : **Terminé** (validé le 2026-12-03)
-Version : 0.3 — 2026-12-03 (toutes les questions répondues, cf. §12)
+Version : 0.4 — 2026-12-14 (candidature assistée prévue, validation groupée : §6.6, D-12)
 
 ---
 
@@ -123,7 +123,7 @@ Légende difficulté : ★ facile → ★★★★ très difficile. « Autorisé
 F20 Connecteur alertes email (LinkedIn, WTTJ, Indeed, APEC, HelloWork) · F21 Import CV PDF + extraction (pypdf ; structuration par Claude) · F22 Versions de CV + historique du profil · F23 CV adapté à l'offre (génération HTML → PDF) · F24 Réponses types formulaires · F25 Pondération du scoring configurable dans l'UI · F26 Détection d'offres expirées · F27 Historique des changements d'offre · F28 Statistiques avancées · F29 Notifications d'échec (email ou ntfy) · F30 Sauvegardes PostgreSQL automatiques · F31 Connecteur Adzuna.
 
 ### 5.3 Optionnel / sous conditions
-F40 Préremplissage Playwright (Niveau 2) sur ATS Greenhouse/Lever, **soumission manuelle** · F41 Envoi email de candidature (Niveau 3 restreint) après validation explicite.
+F40 et F41 déplacées au périmètre prévu (Phase 12, §6.6).
 
 ### 5.4 Jugé irréaliste ou exclu
 - Scraping LinkedIn / Indeed / WTTJ / APEC / HelloWork (CGU + anti-bot).
@@ -183,14 +183,19 @@ Tables associées : `job_offer_source` (une offre, plusieurs sources), `job_offe
 - **Contrôle anti-invention** : Claude doit citer, pour chaque affirmation, l'élément du profil source (ID) ; un contrôle Python vérifie que compétences/entreprises/diplômes mentionnés existent dans le profil → avertissement sinon.
 - États : brouillon → modifié → validé → utilisé. Versionnement des documents.
 
-### 6.6 Automatisation des candidatures
+### 6.6 Automatisation des candidatures (v0.4, D-12)
+Objectif : aucune saisie manuelle ; l'intervention humaine se limite à une **validation groupée**.
+
 | Niveau | Comportement | Par défaut |
 |---|---|---|
-| 1 | Préparation seule | **Activé** |
-| 2 | Ouverture du formulaire (Playwright, navigateur visible), préremplissage, **vous cliquez « Envoyer »** | Désactivé, par ATS |
-| 3 | Envoi email de candidature depuis votre compte (SMTP) après validation unitaire | Désactivé |
+| 1 | Préparation seule (lettre, réponses, CV adapté) | **Activé** |
+| 2 | ATS à formulaire public (Greenhouse, Lever, Ashby) : après validation, remplissage **et soumission** automatiques (Playwright) | Activé par ATS après recette |
+| 3 | Candidature par email depuis votre compte (SMTP) après validation | Activé après recette |
+| — | Plateformes fermées (LinkedIn, Indeed, WTTJ, APEC, HelloWork) : préparation + lien direct ; **dépôt par vous** (CGU) | Toujours |
 
-Toujours : journal des actions, détection « déjà postulé » (par `dedup_group_id` + entreprise), arrêt immédiat si CAPTCHA/login détecté.
+**Validation groupée** : une file « Candidatures prêtes » ; pour chacune, aperçu (offre, score, lettre, réponses, canal). Actions : tout valider, valider la sélection, modifier, rejeter. Rien n'est envoyé sans passage par cette file.
+
+Toujours : journal des actions et capture de la page de confirmation ; détection « déjà postulé » (par `dedup_group_id` + entreprise) ; plafond quotidien d'envois ; arrêt et bascule en dépôt manuel si CAPTCHA, connexion ou champ non reconnu ; aucun contournement d'anti-bot.
 
 ### 6.7 Dashboard — pages
 1 Tableau de bord · 2 Offres · 3 Détail offre · 4 Profil · 5 CV · 6 Candidatures (kanban) · 7 Préparation · 8 Sources · 9 Critères de recherche · 10 Automatisation & planification · 11 Historique des traitements · 12 Statistiques.

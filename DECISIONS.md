@@ -13,6 +13,7 @@
 | D-09 | 2026-12-03 | Identifiants courts `o1…oN` et clés JSON courtes dans les échanges IA (O6) | Validée |
 | D-10 | 2026-12-14 | Migration initiale = exécution de `db/schema.sql` ; modèles SQLAlchemy écrits à partir de la Phase 3 | Validée |
 | D-11 | 2026-12-14 | Front exécuté et testé dans `node:22` (Docker) ; Node hôte non utilisé | Validée |
+| D-12 | 2026-12-14 | Candidature automatisée avec validation groupée ; Phase 12 prévue, après la 9 | Validée |
 
 ## D-05 — Conformité Claude Code (source : code.claude.com/docs/en/legal-and-compliance, consulté le 2026-12-03)
 - La connexion OAuth (abonnement) est destinée à l'« usage ordinaire » de Claude Code par l'abonné. Les limites annoncées supposent un **usage individuel ordinaire**.
@@ -44,3 +45,10 @@ La table `alembic_version` est placée dans un schéma `alembic` dédié, pour q
 Node hôte 20.11 trop ancien pour Vite 8 (exige `node:util.styleText`).
 Option retenue : front lancé, linté et testé dans `node:22-alpine` (`make check-front`) → aucun changement sur le Mac.
 Alternative écartée : mettre à jour Node sur l'hôte (impact sur les autres projets).
+
+## D-12 — Candidature automatisée, validation groupée
+Besoin : ne plus ajouter ni postuler manuellement.
+Retenu : Phase 12 prévue (plus optionnelle), exécutée après la 9. Envoi automatique sur ATS publics et par email **après validation groupée** en un clic ; plateformes fermées = préparation + lien, dépôt humain.
++ Intervention réduite à quelques minutes/jour ; garde-fou contre hallucination, doublon, erreur de ciblage.
+− Pas de zéro-clic. Certains formulaires ATS ont un CAPTCHA ou des champs spécifiques → bascule en dépôt manuel (taux réel mesuré en recette Phase 12).
+Écarté : envoi sans validation (erreur irréversible chez le recruteur) ; automatisation LinkedIn/Indeed/WTTJ/APEC/HelloWork (CGU, risque de bannissement).

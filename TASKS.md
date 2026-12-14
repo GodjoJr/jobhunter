@@ -30,6 +30,9 @@ Fichiers créés : `README.md`, `CHANGELOG.md`, `Makefile`, `.env.example`, `.gi
 
 Fichiers créés : `backend/jobhunter/{models/__init__.py, pipeline/normalize.py, pipeline/manual.py, schemas/offers.py, api/offers.py, core/deps.py}`, `backend/tests/{conftest.py, test_normalize.py, test_offers_api.py}`, `frontend/src/{api.ts, OfferList.tsx, OfferView.tsx, OfferForm.tsx, offers.test.tsx}`. Modifiés : `api/main.py`, `App.tsx`, `App.test.tsx`, `Makefile`, `pyproject.toml`.
 
+## Décisions récentes
+- 2026-12-14 — D-12 : candidature automatisée avec validation groupée ; Phase 12 prévue après la 9 (cahier v0.4).
+
 ## Problèmes connus
 - Node hôte 20.11 incompatible Vite 8 → contourné par Docker (D-11).
 - Avertissement pytest (dépréciation dans une dépendance), sans impact.

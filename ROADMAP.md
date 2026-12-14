@@ -16,7 +16,7 @@ Principe : incréments **verticaux** — chaque phase livre un outil utilisable 
 | **9** | Planification launchd pilotée depuis l'UI, commande `jobhunter run`, verrous, historique, sauvegardes | Mode automatique (1–2×/jour) | 6 | À faire |
 | **10** | Connecteur alertes email (IMAP) + parseurs LinkedIn/WTTJ/Indeed/APEC/HelloWork | Couverture des plateformes fermées | 4 | À faire |
 | **11** | Import CV PDF, versions de CV, historique profil, CV adapté (PDF) | Gestion CV complète | 8 | À faire |
-| **12** | *(Optionnel)* Niveau 2 Playwright sur ATS, Niveau 3 email | Assistance au dépôt | 8 | À définir |
+| **12** | File de **validation groupée** ; dépôt automatique sur ATS publics (Greenhouse, Lever, Ashby) via Playwright ; envoi email ; lien + textes prêts pour plateformes fermées ; plafond, journal, preuves (D-12) | Candidatures envoyées après un clic de validation | 8, 9 | À faire |
 | **13** | Durcissement : tests e2e, sécurité, perfs, statistiques avancées | Version 1.0 | toutes | À faire |
 | **14** | Documentation finale, procédure de sauvegarde/restauration | Livraison | 13 | À faire |
 
@@ -25,4 +25,5 @@ Principe : incréments **verticaux** — chaque phase livre un outil utilisable 
 - **M2 (fin phase 8)** : scoring + préparation de candidatures.
 - **M3 (fin phase 11)** : couverture complète des sources et des CV.
 
-Les phases 9, 10 et 11 sont indépendantes entre elles et peuvent être réordonnées selon vos priorités.
+**Ordre d'exécution** (D-12) : … 8 → 9 → **12** → 10 → 11 → 13 → 14.
+- **M2bis (fin phase 12)** : collecte, scoring et candidatures automatiques ; intervention limitée à la validation groupée.
