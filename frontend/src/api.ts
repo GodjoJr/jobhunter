@@ -19,6 +19,7 @@ export type OfferSummary = {
   status: Status;
   prefilter: "en_attente" | "retenue" | "rejetee";
   prefilter_reasons: string[];
+  commute_minutes: number | null;
   sources: string[];
   duplicate_count: number;
 };
@@ -121,3 +122,6 @@ export function formatSalary(o: Pick<OfferSummary, "salary_min" | "salary_max" |
 }
 
 export const formatDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("fr-FR") : "—");
+
+export const formatCommute = (m: number | null) =>
+  m == null ? "—" : m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;

@@ -86,7 +86,45 @@ def cmd_collect(args) -> int:
             run = collect(session, connector_factory(session, source.id), source.id, full=args.full)
             _print_run(name, run)
             ok &= run.state in ("success", "partial")
+        if args.source == "all":
+            ok &= run_commute(session)
     return 0 if ok else 1
+
+
+def run_commute(session) -> bool:
+    from datetime import UTC, datetime
+
+    from jobhunter.connectors.ats import make_client
+    from jobhunter.core.config import settings
+    from jobhunter.models import CollectionError, PipelineRun
+    from jobhunter.pipeline import commute
+
+    if not settings.prim_api_key:
+        print("Trajets : clé PRIM absente (PRIM_API_KEY), étape ignorée")
+        return True
+    run = PipelineRun(trigger="manuel", steps=["commute"], state="running")
+    session.add(run)
+    session.commit()
+    with make_client() as client:
+        stats = commute.update(session, client)
+    error = stats.pop("error", None)
+    run.stats, run.finished_at = stats, datetime.now(UTC)
+    run.state = "success" if not error else ("quota_reached" if "Quota" in error else "partial")
+    if error:
+        run.error = error
+        session.add(CollectionError(run_id=run.id, message=error))
+    session.commit()
+    print(
+        f"Trajets : {stats['computed']} calculé(s), {stats['no_route']} sans itinéraire, "
+        f"{stats['skipped']} reporté(s), {stats['offers_updated']} offre(s) mise(s) à jour"
+        + (f" — {error}" if error else "")
+    )
+    return run.state != "partial"
+
+
+def cmd_commute(args) -> int:
+    with SessionLocal() as session:
+        return 0 if run_commute(session) else 1
 
 
 def cmd_discover(args) -> int:
@@ -122,11 +160,15 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--seed", action="store_true", help="Tester la liste de départ (défaut)")
     d.add_argument("--name", help="Tester une entreprise précise")
     sub.add_parser("prefilter", help="Réappliquer le pré-filtrage à toutes les offres")
+    sub.add_parser("commute", help="Calculer les temps de trajet manquants (PRIM)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s : %(message)s")
-    return {"collect": cmd_collect, "discover": cmd_discover, "prefilter": cmd_prefilter}[
-        args.command
-    ](args)
+    return {
+        "collect": cmd_collect,
+        "discover": cmd_discover,
+        "prefilter": cmd_prefilter,
+        "commute": cmd_commute,
+    }[args.command](args)
 
 
 if __name__ == "__main__":

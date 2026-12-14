@@ -24,6 +24,7 @@ DEFAULT_CRITERIA = {
     "keep_unknown_contract": True,
     "departments": sorted(IDF_DEPARTMENTS),
     "keep_unknown_location": True,
+    "max_commute_minutes": 90,
     "title_include": [
         r"\b(developpeur|developpeuse|developer|programmeur|tech lead|lead dev|software craftsman)\b",
         rf"\b({TECH})\b(\s+\S+){{0,2}}\s+(engineer|ingenieur|developer|developpeur|dev)\b",
@@ -44,6 +45,10 @@ CONTRACT_LABELS = {
     "interim": "intérim",
     "autre": "autre contrat",
 }
+
+
+def fmt_minutes(m: int) -> str:
+    return f"{m // 60} h {m % 60:02d}" if m >= 60 else f"{m} min"
 
 
 def load_criteria(session: Session) -> dict:
@@ -71,6 +76,16 @@ def evaluate(offer: JobOffer, criteria: dict) -> tuple[str, list[str]]:
     if offer.department:
         if offer.department not in criteria["departments"]:
             rejects.append(f"hors zone (département {offer.department})")
+        elif (
+            offer.commute_minutes is not None
+            and offer.commute_minutes > criteria["max_commute_minutes"]
+        ):
+            rejects.append(
+                f"trajet {fmt_minutes(offer.commute_minutes)} "
+                f"(> {fmt_minutes(criteria['max_commute_minutes'])})"
+            )
+        elif offer.insee_code is None:
+            notes.append("trajet inconnu (commune non précisée)")
     else:
         scope = resolve(offer.location_raw).scope
         if scope == "hors_idf":

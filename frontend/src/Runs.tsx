@@ -6,7 +6,8 @@ const STATE: Record<string, string> = {
 };
 const STATS: [string, string][] = [
   ["fetched", "reçues"], ["created", "nouvelles"], ["grouped", "regroupées"], ["merged", "doublons exacts"],
-  ["updated", "mises à jour"], ["unchanged", "inchangées"], ["errors", "erreurs"],
+  ["updated", "mises à jour"], ["unchanged", "inchangées"], ["expired", "expirées"], ["out_of_zone", "hors IDF ignorées"],
+  ["computed", "trajets calculés"], ["no_route", "sans itinéraire"], ["offers_updated", "offres mises à jour"], ["errors", "erreurs"],
 ];
 
 export default function Runs() {
@@ -29,7 +30,7 @@ export default function Runs() {
             {runs.map((r) => (
               <tr key={r.id} className="border-b align-top">
                 <td className="p-2">{new Date(r.started_at).toLocaleString("fr-FR")}</td>
-                <td className="p-2">{r.steps.join(", ").replace("collect:", "")}</td>
+                <td className="p-2">{r.steps.join(", ").replace("collect:", "").replace("commute", "trajets (PRIM)")}</td>
                 <td className={`p-2 ${r.state === "success" ? "text-green-700" : r.state === "failed" ? "text-red-700" : "text-amber-700"}`}>{STATE[r.state] ?? r.state}</td>
                 <td className="p-2">
                   {STATS.filter(([k]) => r.stats[k]).map(([k, l]) => `${r.stats[k]} ${l}`).join(" · ") || "—"}

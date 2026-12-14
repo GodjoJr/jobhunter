@@ -14,6 +14,11 @@ class Settings(BaseSettings):
     )
     france_travail_api_url: str = "https://api.francetravail.io/partenaire/offresdemploi/v2"
 
+    prim_api_key: SecretStr | None = None
+    prim_journeys_url: str = "https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia/journeys"
+    commute_origin_insee: str = "92044"  # Levallois-Perret (centre de la commune)
+    commute_daily_budget: int = 300  # appels PRIM max par exécution (quota gratuit : 1 000/jour)
+
     # Dédoublonnage approché (cahier §6.2)
     dedup_title_similarity: float = 0.6
     dedup_description_similarity: float = 0.5

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-12-14 — Phase 4b (temps de trajet)
+- Calcul du temps de trajet en transports depuis Levallois-Perret (API PRIM / Navitia, départ mardi 8 h 30), un appel par commune ou arrondissement de Paris, mis en cache (`commute_cache`) ; budget d'appels par exécution, arrêt propre sur quota.
+- Tri : offres à plus d'1 h 30 écartées (« trajet 1 h 40 (> 1 h 30) ») ; commune non précisée → « trajet inconnu ».
+- `jobhunter commute` ; intégré à `make collect`. Colonne et tri « Trajet » dans l'interface ; étape visible dans Collectes.
+- Référentiel : centres des communes IDF et des 20 arrondissements de Paris.
+
 ## 0.4.0 — 2026-12-14 — Phase 4a (sites carrière, tri automatique)
 - Connecteurs Greenhouse, Lever, Ashby (API publiques) ; offres hors Île-de-France ignorées à la collecte ; offres retirées d'un board → « expirée ».
 - Référentiel des 1 266 communes d'Île-de-France (geo.api.gouv.fr) : reconnaissance des lieux (« Dublin; Paris, France », « La Défense », codes postaux).

@@ -12,7 +12,7 @@ const offer = {
   title_raw: "Développeur PHP", title_family: "backend", company_raw: "Acme",
   city: "Paris", department: "75", remote: "hybride", contract: "cdi",
   salary_min: 45000, salary_max: 55000, salary_period: "annuel",
-  published_at: null, collected_at: "2026-12-14T10:00:00Z", status: "active", prefilter: "retenue", prefilter_reasons: ["contrat non précisé"], sources: ["manuel"], duplicate_count: 2,
+  published_at: null, collected_at: "2026-12-14T10:00:00Z", status: "active", prefilter: "retenue", prefilter_reasons: ["contrat non précisé"], commute_minutes: 75, sources: ["manuel"], duplicate_count: 2,
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -32,6 +32,7 @@ test("la liste affiche les offres et transmet les filtres", async () => {
   expect(screen.getByRole("cell", { name: "Hybride" })).toBeInTheDocument();
   expect(screen.getByText("+2 doublon(s)")).toBeInTheDocument();
   expect(screen.getByText("contrat non précisé")).toBeInTheDocument();
+  expect(screen.getByText("1 h 15")).toBeInTheDocument();
   expect(String(fetchMock.mock.calls[0][0])).toContain("prefilter=retenue");
 
   fireEvent.change(screen.getByLabelText("Contrat"), { target: { value: "cdi" } });

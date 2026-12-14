@@ -65,5 +65,15 @@
 | Vérification manuelle d'échantillons (25 retenues, 40 + 60 écartées) | lecture | Retenues pertinentes ; écartées conformes à D-15 (cas limites listés dans TASKS) |
 | Recette navigateur : liste retenues, page Entreprises suivies | navigateur | OK |
 
+## Phase 4b — 2026-12-14
+| Test | Méthode | Résultat |
+|---|---|---|
+| Date de départ (prochain mardi 8 h 30) | pytest | OK |
+| Calcul, cache par commune/arrondissement, pas d'itinéraire, 2ᵉ passage sans appel | pytest, `MockTransport` + PostgreSQL | OK |
+| Tri : > 1 h 30 écartée avec motif, commune inconnue annotée | pytest | OK |
+| Budget d'appels, quota atteint (429), clé absente | pytest | OK |
+| Front : colonne trajet | vitest | OK |
+| **Calcul réel PRIM** | `make collect` | **En attente** — clé PRIM non renseignée |
+
 ## Stratégie (phases suivantes)
 pytest (unitaires + intégration sur PostgreSQL de test), fixtures réseau, CLI Claude mocké ; Vitest pour le front ; tests e2e Playwright ciblés.

@@ -1,6 +1,6 @@
 # JobHunter — Suivi des tâches
 
-Dernière mise à jour : 2026-12-14 · Phase en cours : **4 — ATS publics, pré-filtrage, trajets** (4a terminée ; 4b à valider)
+Dernière mise à jour : 2026-12-14 · Phase en cours : **4 terminée** (test réel PRIM en attente de clé) → Phase 5 à présenter
 
 ## Phase 0 — Cadrage — Terminé
 ## Phase 1 — Architecture — Terminé (validée le 2026-12-14, D-05→D-09 validées)
@@ -58,6 +58,18 @@ Cas limites à arbitrer par l'utilisateur (écartés par défaut, D-15) : AI/Gen
 
 Fichiers créés : `backend/jobhunter/{connectors/ats.py, pipeline/geo.py, pipeline/prefilter.py, pipeline/discovery.py, api/companies.py, data/communes_idf.json, data/ats_seed.txt}`, `backend/alembic/versions/0002_ats_tracking.py`, `backend/tests/{test_geo.py, test_ats.py, fixtures/ats.py}`, `frontend/src/Companies.tsx`. Modifiés : ingest, collect, cli, models, normalize, api/offers, schemas, front (api, liste, fiche, App, tests), Makefile.
 
+## Phase 4b — Temps de trajet — Terminé (test réel en attente)
+| Tâche | Statut |
+|---|---|
+| Centres communes IDF + arrondissements de Paris | Terminé |
+| Calcul PRIM/Navitia, cache, budget, quota (`pipeline/commute.py`) | Terminé |
+| Règle de tri 1 h 30, motif ; intégration `make collect` | Terminé |
+| Interface : colonne, tri, fiche, page Collectes | Terminé |
+| Tests (99 back, 8 front) | Terminé |
+| Calcul réel | **En attente** — `PRIM_API_KEY` vide dans `.env` |
+
+Fichiers créés : `backend/jobhunter/pipeline/commute.py`, `backend/jobhunter/data/paris_arrondissements.json`, `backend/tests/test_commute.py`. Modifiés : geo, prefilter, cli, config, api/offers, schemas, données communes (centres), front (api, liste, fiche, Collectes, tests), `.env.example`.
+
 ## Décisions récentes
 - 2026-12-14 — D-14 (proposée) : ATS Greenhouse/Lever/Ashby, Welcome Kit écarté, hors IDF non stocké.
 - 2026-12-14 — D-15 (proposée) : règles de pré-filtrage.
@@ -72,8 +84,8 @@ Fichiers créés : `backend/jobhunter/{connectors/ats.py, pipeline/geo.py, pipel
 - `ARCHITECTURE.md` mentionne `docs/` pour la doc ; elle reste à la racine (lisibilité) — à harmoniser.
 
 ## Prochaines actions
-1. Utilisateur : tester (`make collect`, puis http://127.0.0.1:5173) ; arbitrer les cas limites du tri (D-15) ; valider D-13 à D-15.
-2. Utilisateur : créer une clé gratuite PRIM (prim.iledefrance-mobilites.fr) pour la 4b → `.env`.
-3. Valider la Phase 4b (temps de trajet).
-4. Utilisateur : demande d'accès API Offres d'emploi France Travail (brouillon fourni).
+1. Utilisateur : clé PRIM dans `.env` (`PRIM_API_KEY`) puis `make collect` → vérifier les temps calculés sur quelques offres.
+2. Utilisateur : arbitrer les cas limites du tri (D-15) ; valider D-13 à D-15.
+3. Présenter la Phase 5 (profil candidat, suivi des candidatures, tableau de bord).
+4. Utilisateur : demande d'accès API Offres d'emploi France Travail.
 5. Avant Phase 6 : installer Claude Code CLI et se connecter.

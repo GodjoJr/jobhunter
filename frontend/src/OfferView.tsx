@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, CONTRACT_LABELS, formatDate, formatSalary, REMOTE_LABELS, sourceLabel, STATUS_LABELS, type OfferDetail } from "./api";
+import { api, CONTRACT_LABELS, formatCommute, formatDate, formatSalary, REMOTE_LABELS, sourceLabel, STATUS_LABELS, type OfferDetail } from "./api";
 
 export default function OfferView({ id, onBack, onOpen }: { id: string; onBack: () => void; onOpen: (id: string) => void }) {
   const [offer, setOffer] = useState<OfferDetail | null>(null);
@@ -30,6 +30,7 @@ export default function OfferView({ id, onBack, onOpen }: { id: string; onBack: 
             <dt className="text-slate-500">Contrat</dt><dd>{CONTRACT_LABELS[offer.contract]}</dd>
             <dt className="text-slate-500">Télétravail</dt><dd>{REMOTE_LABELS[offer.remote]}</dd>
             <dt className="text-slate-500">Salaire</dt><dd>{formatSalary(offer)}</dd>
+            <dt className="text-slate-500">Trajet</dt><dd>{offer.commute_minutes == null ? "Non calculé" : `${formatCommute(offer.commute_minutes)} en transports depuis Levallois-Perret`}</dd>
             <dt className="text-slate-500">Famille</dt><dd>{offer.title_family ?? "—"}</dd>
             <dt className="text-slate-500">Source</dt><dd>{offer.sources.map(sourceLabel).join(", ")}</dd>
             <dt className="text-slate-500">Ajoutée le</dt><dd>{formatDate(offer.collected_at)}</dd>

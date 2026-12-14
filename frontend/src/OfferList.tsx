@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, CONTRACT_LABELS, formatDate, formatSalary, REMOTE_LABELS, sourceLabel, STATUS_LABELS, type OfferPage } from "./api";
+import { api, CONTRACT_LABELS, formatCommute, formatDate, formatSalary, REMOTE_LABELS, sourceLabel, STATUS_LABELS, type OfferPage } from "./api";
 
 const PAGE_SIZE = 25;
 const input = "rounded border border-slate-300 px-2 py-1 text-sm";
@@ -51,6 +51,7 @@ export default function OfferList({ onOpen }: { onOpen: (id: string) => void }) 
           <option value="recent">Plus récentes</option>
           <option value="published">Date de publication</option>
           <option value="salary">Salaire</option>
+          <option value="commute">Trajet le plus court</option>
         </select>
       </div>
 
@@ -63,7 +64,7 @@ export default function OfferList({ onOpen }: { onOpen: (id: string) => void }) 
             <thead>
               <tr className="border-b text-left">
                 <th className="p-2">Poste</th><th className="p-2">Entreprise</th><th className="p-2">Lieu</th>
-                <th className="p-2">Contrat</th><th className="p-2">Télétravail</th><th className="p-2">Salaire</th><th className="p-2">Source</th><th className="p-2">Ajoutée</th>
+                <th className="p-2">Contrat</th><th className="p-2">Télétravail</th><th className="p-2">Salaire</th><th className="p-2">Trajet</th><th className="p-2">Source</th><th className="p-2">Ajoutée</th>
               </tr>
             </thead>
             <tbody>
@@ -81,6 +82,7 @@ export default function OfferList({ onOpen }: { onOpen: (id: string) => void }) 
                   <td className="p-2">{CONTRACT_LABELS[o.contract]}</td>
                   <td className="p-2">{REMOTE_LABELS[o.remote]}</td>
                   <td className="p-2">{formatSalary(o)}</td>
+                  <td className="p-2">{formatCommute(o.commute_minutes)}</td>
                   <td className="p-2">{o.sources.map(sourceLabel).join(", ")}</td>
                   <td className="p-2">{formatDate(o.collected_at)}</td>
                 </tr>

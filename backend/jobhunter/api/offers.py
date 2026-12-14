@@ -31,6 +31,7 @@ SORTS = {
     "recent": JobOffer.collected_at.desc(),
     "published": JobOffer.published_at.desc().nulls_last(),
     "salary": JobOffer.salary_max.desc().nulls_last(),
+    "commute": JobOffer.commute_minutes.asc().nulls_last(),
 }
 
 
@@ -81,7 +82,7 @@ def list_offers(
     remote: Remote | None = None,
     department: str | None = Query(None, max_length=3),
     prefilter: Literal["retenue", "rejetee", "en_attente", ""] = "retenue",
-    sort: Literal["recent", "published", "salary"] = "recent",
+    sort: Literal["recent", "published", "salary", "commute"] = "recent",
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
 ) -> OfferPage:

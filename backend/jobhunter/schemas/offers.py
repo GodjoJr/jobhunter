@@ -43,6 +43,7 @@ class OfferSummary(BaseModel):
     status: Status
     prefilter: Literal["en_attente", "retenue", "rejetee"]
     prefilter_reasons: list[str]
+    commute_minutes: int | None = None
     sources: list[str] = []
     duplicate_count: int = 0
 

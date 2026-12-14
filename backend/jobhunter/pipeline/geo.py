@@ -58,6 +58,23 @@ def _communes() -> tuple[dict[str, dict], re.Pattern]:
     return index, pattern
 
 
+@cache
+def _arrondissements() -> dict[str, dict]:
+    data = json.loads(
+        (Path(__file__).parent.parent / "data/paris_arrondissements.json").read_text()
+    )
+    return {cp: a for a in data for cp in a["cp"]}
+
+
+@cache
+def centres() -> dict[str, tuple[float, float]]:
+    """Code INSEE (commune ou arrondissement de Paris) → (longitude, latitude)."""
+    index, _ = _communes()
+    out = {c["i"]: tuple(c["c"]) for c in index.values()}
+    out.update({a["i"]: tuple(a["c"]) for a in _arrondissements().values()})
+    return out
+
+
 def _segment(seg: str) -> Geo | None:
     index, pattern = _communes()
     key = _key(seg)
@@ -68,13 +85,10 @@ def _segment(seg: str) -> Geo | None:
         dept = dept_from_postcode(cp)
         commune = next((c for c in index.values() if cp in c["cp"]), None)
         if dept in IDF_DEPARTMENTS:
-            return Geo(
-                "idf",
-                commune["n"] if commune else None,
-                dept,
-                commune["i"] if commune else None,
-                cp,
-            )
+            insee = commune["i"] if commune else None
+            if arr := _arrondissements().get(cp):
+                insee = arr["i"]  # trajet calculé à l'arrondissement près
+            return Geo("idf", commune["n"] if commune else None, dept, insee, cp)
         return Geo("hors_idf", None, dept, None, cp)
 
     def alias(with_city: bool) -> Geo | None:
