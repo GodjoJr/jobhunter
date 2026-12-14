@@ -1,6 +1,6 @@
 # JobHunter — Suivi des tâches
 
-Dernière mise à jour : 2026-12-14 · Phase en cours : **3b — France Travail et dédoublonnage** (développée ; test réel en attente d'identifiants valides)
+Dernière mise à jour : 2026-12-14 · Phase en cours : **4 — ATS publics, pré-filtrage, trajets** (présentation, en attente de validation)
 
 ## Phase 0 — Cadrage — Terminé
 ## Phase 1 — Architecture — Terminé (validée le 2026-12-14, D-05→D-09 validées)
@@ -30,7 +30,7 @@ Fichiers créés : `README.md`, `CHANGELOG.md`, `Makefile`, `.env.example`, `.gi
 
 Fichiers créés : `backend/jobhunter/{models/__init__.py, pipeline/normalize.py, pipeline/manual.py, schemas/offers.py, api/offers.py, core/deps.py}`, `backend/tests/{conftest.py, test_normalize.py, test_offers_api.py}`, `frontend/src/{api.ts, OfferList.tsx, OfferView.tsx, OfferForm.tsx, offers.test.tsx}`. Modifiés : `api/main.py`, `App.tsx`, `App.test.tsx`, `Makefile`, `pyproject.toml`.
 
-## Phase 3b — France Travail et dédoublonnage — En attente
+## Phase 3b — France Travail et dédoublonnage — Terminé (accès API en attente)
 | Tâche | Statut |
 |---|---|
 | Connecteur France Travail (OAuth2, pagination, reprise, incrémental) | Terminé |
@@ -38,7 +38,7 @@ Fichiers créés : `backend/jobhunter/{models/__init__.py, pipeline/normalize.py
 | `jobhunter collect` / `make collect`, historique des collectes | Terminé |
 | API et UI : groupes de doublons (séparer/fusionner), page Collectes | Terminé (fusion : API seulement) |
 | Tests (56 back, 7 front) + recette navigateur sur données fictives | Terminé |
-| Collecte réelle France Travail | **Bloqué** — identifiants refusés (`invalid_client`) |
+| Collecte réelle France Travail | **En attente** — identifiants valides, mais l'API Offres d'emploi est désormais « accessible sous conditions » : demande à déposer par l'utilisateur (brouillon fourni le 2026-12-14). Repli : alertes email (Phase 10) |
 
 Fichiers créés : `backend/jobhunter/{connectors/base.py, connectors/france_travail.py, pipeline/ingest.py, pipeline/collect.py, pipeline/groups.py, api/runs.py}`, `backend/tests/{test_france_travail.py, test_ingest_collect.py, fixtures/france_travail_search.json}`, `frontend/src/Runs.tsx`. Modifiés : `cli.py`, `config.py`, `models`, `normalize.py`, `manual.py`, `api/offers.py`, `schemas/offers.py`, front (api, liste, fiche, App), `Makefile`, `.env.example`.
 
@@ -54,7 +54,6 @@ Fichiers créés : `backend/jobhunter/{connectors/base.py, connectors/france_tra
 - `ARCHITECTURE.md` mentionne `docs/` pour la doc ; elle reste à la racine (lisibilité) — à harmoniser.
 
 ## Prochaines actions
-1. Utilisateur : corriger les identifiants France Travail dans `.env` (identifiant client commençant par `PAR_…` et clé secrète, depuis francetravail.io > Mon espace > application), vérifier l'abonnement à « Offres d'emploi v2 ».
-2. Lancer `make collect` → vérifier volume, pertinence (D-13), doublons → clôturer la Phase 3.
-3. Présentation de la Phase 4 (ATS publics, pré-filtrage, trajets IDFM).
-4. Avant Phase 6 : installer Claude Code CLI et se connecter.
+1. Utilisateur : envoyer la demande d'accès API Offres d'emploi (formulaire de contact francetravail.io). Une fois accordée : `make collect`, puis vérifier volume/pertinence (D-13).
+2. Valider la Phase 4 (présentée le 2026-12-14).
+3. Avant Phase 6 : installer Claude Code CLI et se connecter.

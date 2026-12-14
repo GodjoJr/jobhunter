@@ -2,7 +2,7 @@
 
 | Source | Méthode | Accès | Restrictions | Phase | Statut |
 |---|---|---|---|---|---|
-| France Travail | API Offres d'emploi v2 (OAuth2 client credentials) | Compte gratuit francetravail.io | Quotas d'appels de l'API ; réutilisation selon la licence des offres ; certaines offres partenaires sans lien direct ; 1 150 résultats max par recherche | 3 | Développé — test réel en attente |
+| France Travail | API Offres d'emploi v2 (OAuth2 client credentials) | Compte gratuit francetravail.io | Quotas d'appels de l'API ; réutilisation selon la licence des offres ; certaines offres partenaires sans lien direct ; 1 150 résultats max par recherche | 3 | Développé — **accès sous conditions** : demande à envoyer (formulaire francetravail.io) ; repli : alertes email (Phase 10) |
 | Greenhouse | `boards-api.greenhouse.io/v1/boards/{slug}/jobs` | Public, sans clé | Rate limit raisonnable | 4 | À faire |
 | Lever | `api.lever.co/v0/postings/{slug}` | Public | idem | 4 | À faire |
 | Ashby | `api.ashbyhq.com/posting-api/job-board/{slug}` | Public | idem | 4 | À faire |
